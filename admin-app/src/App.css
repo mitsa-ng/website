@@ -473,7 +473,6 @@ tr:hover .drag-handle { opacity: 1; }
 .skeleton-table-cell { height: 16px; flex: 1; }
 .skeleton-table-cell-sm { width: 60px; flex: none; }
 .skeleton-contact-card { height: 100px; border-radius: var(--radius-lg); }
-.skeleton-editor-pane { height: 400px; }
 .skeleton-form-label { height: 12px; width: 60px; margin-bottom: 8px; }
 .skeleton-form-input { height: 38px; margin-bottom: 16px; }
 .skeleton-form-textarea { height: 200px; margin-bottom: 16px; }
