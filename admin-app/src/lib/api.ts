@@ -148,6 +148,14 @@ export async function apiDelete(path: string): Promise<void> {
   await send('DELETE', path)
 }
 
+export async function apiGetRaw<T>(path: string): Promise<T> {
+  return (await send('GET', path)).json()
+}
+
+export async function apiPutRaw(path: string, body: unknown): Promise<void> {
+  await send('PUT', path, body)
+}
+
 export type RotationVerification = 'verified' | 'rejected' | 'unreachable'
 
 export async function rotateAdminApiKey(serverUrl: string, initToken: string): Promise<string> {

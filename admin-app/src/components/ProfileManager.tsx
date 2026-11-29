@@ -7,20 +7,12 @@ import {
   addProfile,
   deleteProfile,
   switchProfile,
+  verifyApiKey,
 } from '../lib/api'
 
 interface Props {
   onClose: () => void
   onSwitch: () => void
-}
-
-function testConnection(url: string, key: string): Promise<boolean> {
-  const base = url.replace(/\/$/, '')
-  return fetch(`${base}/api/admin/verify`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ key }),
-  }).then(r => r.ok).catch(() => false)
 }
 
 export default function ProfileManager({ onClose, onSwitch }: Props) {
@@ -41,7 +33,7 @@ export default function ProfileManager({ onClose, onSwitch }: Props) {
     const p = profiles.find(x => x.id === id)
     if (!p) return
     setTesting(s => ({ ...s, [id]: 'loading' }))
-    const ok = await testConnection(p.serverUrl, p.apiKey)
+    const ok = await verifyApiKey(p.apiKey, p.serverUrl)
     setTesting(s => ({ ...s, [id]: ok ? 'ok' : 'fail' }))
   }
 

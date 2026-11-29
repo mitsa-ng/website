@@ -1,35 +1,7 @@
 import { useState, useEffect } from 'react'
-import { getActiveProfileId, getApiKey, getProfiles, saveProfiles, setApiKey, getServerUrl, setServerUrl } from '../lib/api'
+import { apiGetRaw, apiPutRaw, getActiveProfileId, getApiKey, getProfiles, saveProfiles, setApiKey, getServerUrl, setServerUrl } from '../lib/api'
 import { useLocale } from '../lib/LocaleContext'
 import AdminKeyRotation from '../components/AdminKeyRotation'
-
-async function apiHeaders() {
-  const key = await getApiKey()
-  return {
-    'Content-Type': 'application/json',
-    ...(key ? { 'X-Api-Key': key } : {}),
-  } as Record<string, string>
-}
-
-async function apiUrl(path: string) {
-  const base = await getServerUrl()
-  return `${base}${path}`
-}
-
-async function settingsGet<T>(): Promise<T> {
-  const res = await fetch(await apiUrl('/api/settings'), { headers: await apiHeaders() })
-  if (!res.ok) throw new Error(await res.text())
-  return res.json()
-}
-
-async function settingsPut(body: unknown): Promise<void> {
-  const res = await fetch(await apiUrl('/api/settings'), {
-    method: 'PUT',
-    headers: await apiHeaders(),
-    body: JSON.stringify(body),
-  })
-  if (!res.ok) throw new Error(await res.text())
-}
 
 interface StatItem { id: string; num: string; labelZh: string; labelEn: string }
 interface ExpItem { id: string; period: string; titleZh: string; titleEn: string; orgZh: string; orgEn: string }
@@ -147,7 +119,7 @@ export default function Settings() {
   useEffect(() => {
     getApiKey().then(k => setKeyState(k || ''))
     getServerUrl().then(setUrlState)
-    settingsGet<any>().then(s => {
+    apiGetRaw<any>('/api/settings').then(s => {
       setSite({ ...defaultSettings, ...s })
       const raw = s.about_content
       setAbout(raw ? { ...defaultAbout(), ...(typeof raw === 'string' ? JSON.parse(raw) : raw) } : defaultAbout())
@@ -181,7 +153,7 @@ export default function Settings() {
   const handleSiteSave = async () => {
     try {
       const payload = { ...site, about_content: about }
-      await settingsPut(payload)
+      await apiPutRaw('/api/settings', payload)
       setSiteSaved(true)
       setTimeout(() => setSiteSaved(false), 2000)
     } catch (e: any) {
@@ -191,7 +163,7 @@ export default function Settings() {
 
   const handleFingerprintSave = async () => {
     try {
-      await settingsPut(site)
+      await apiPutRaw('/api/settings', site)
       setFingerprintSaved(true)
       setTimeout(() => setFingerprintSaved(false), 2000)
     } catch (e: any) {

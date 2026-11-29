@@ -6,6 +6,8 @@ import Settings from './Settings'
 import * as api from '../lib/api'
 
 vi.mock('../lib/api', () => ({
+  apiGetRaw: vi.fn(() => Promise.resolve({})),
+  apiPutRaw: vi.fn(() => Promise.resolve()),
   getActiveProfileId: vi.fn(() => null),
   getApiKey: vi.fn(() => Promise.resolve(localStorage.getItem('api_key'))),
   getProfiles: vi.fn(() => []),
@@ -34,7 +36,6 @@ describe('Settings rotation', () => {
     values.clear()
     vi.stubGlobal('localStorage', storage)
     storage.setItem('api_key', 'pw_old_checksum')
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 200 })))
     vi.mocked(api.rotateAdminApiKey).mockResolvedValue('pw_new_checksum')
   })
 
