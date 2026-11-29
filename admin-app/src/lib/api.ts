@@ -85,35 +85,21 @@ declare global {
   }
 }
 
+async function platformFetchWithStatus(url: string, init?: RequestInit): Promise<Response> {
+  if (!window.electronAPI) return fetch(url, init)
+  const result = await window.electronAPI.apiFetch(url, init)
+  // The IPC bridge reports network failures as status 0, which a Response cannot carry.
+  if (result.status === 0) throw new Error(result.text)
+  return new Response(result.text, {
+    status: result.status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+}
+
 export async function platformFetch(url: string, init?: RequestInit): Promise<Response> {
-  if (window.electronAPI) {
-    const result = await window.electronAPI.apiFetch(url, init)
-    if (!result.ok) throw new Error(result.text)
-    return new Response(result.text, {
-      status: result.status,
-      headers: { 'Content-Type': 'application/json' },
-    })
-  }
-  const res = await fetch(url, init)
+  const res = await platformFetchWithStatus(url, init)
   if (!res.ok) throw new Error(await res.text())
   return res
-}
-
-async function platformFetchWithStatus(url: string, init?: RequestInit): Promise<Response> {
-  if (window.electronAPI) {
-    const result = await window.electronAPI.apiFetch(url, init)
-    return new Response(result.text, {
-      status: result.status,
-      headers: { 'Content-Type': 'application/json' },
-    })
-  }
-  return fetch(url, init)
-}
-
-async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await platformFetch(url, init)
-  const data = await res.json()
-  return transformKeys(data) as T
 }
 
 export async function getApiKey(): Promise<string | null> {
@@ -140,50 +126,26 @@ async function headers(): Promise<Record<string, string>> {
   }
 }
 
-async function apiUrl(path: string): Promise<string> {
-  const base = await getServerUrl()
-  if (base) return `${base}${path}`
-  return path
-}
-
-export async function apiGet<T>(path: string): Promise<T> {
-  return apiFetch<T>(await apiUrl(path), { headers: await headers() })
-}
-
-export async function apiPost<T>(path: string, body: unknown): Promise<T> {
-  return apiFetch<T>(await apiUrl(path), {
-    method: 'POST',
+async function send(method: string, path: string, body?: unknown): Promise<Response> {
+  return platformFetch(await getServerUrl() + path, {
+    method,
     headers: await headers(),
-    body: JSON.stringify(body),
+    body: body === undefined ? undefined : JSON.stringify(body),
   })
 }
 
-export async function apiPut<T>(path: string, body: unknown): Promise<T> {
-  return apiFetch<T>(await apiUrl(path), {
-    method: 'PUT',
-    headers: await headers(),
-    body: JSON.stringify(body),
-  })
+async function sendCamel<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const res = await send(method, path, body)
+  return transformKeys(await res.json()) as T
 }
+
+export const apiGet = <T>(path: string) => sendCamel<T>('GET', path)
+export const apiPost = <T>(path: string, body: unknown) => sendCamel<T>('POST', path, body)
+export const apiPut = <T>(path: string, body: unknown) => sendCamel<T>('PUT', path, body)
+export const apiPatch = <T>(path: string, body: unknown) => sendCamel<T>('PATCH', path, body)
 
 export async function apiDelete(path: string): Promise<void> {
-  await platformFetch(await apiUrl(path), {
-    method: 'DELETE',
-    headers: await headers(),
-  })
-}
-
-export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
-  return apiFetch<T>(await apiUrl(path), {
-    method: 'PATCH',
-    headers: await headers(),
-    body: JSON.stringify(body),
-  })
-}
-
-function absUrl(base: string, path: string): string {
-  if (base) return `${base}${path}`
-  return path
+  await send('DELETE', path)
 }
 
 export type RotationVerification = 'verified' | 'rejected' | 'unreachable'
@@ -192,7 +154,7 @@ export async function rotateAdminApiKey(serverUrl: string, initToken: string): P
   if (!initToken?.trim()) throw new Error('rotation-request-failed')
 
   try {
-    const res = await platformFetch(absUrl(serverUrl, '/api/admin/init'), {
+    const res = await platformFetch(serverUrl + '/api/admin/init', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -212,7 +174,7 @@ export async function rotateAdminApiKey(serverUrl: string, initToken: string): P
 
 export async function verifyRotatedApiKey(key: string, serverUrl: string): Promise<RotationVerification> {
   try {
-    const res = await platformFetchWithStatus(absUrl(serverUrl, '/api/admin/verify'), {
+    const res = await platformFetchWithStatus(serverUrl + '/api/admin/verify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ key }),
@@ -231,7 +193,7 @@ export async function verifyRotatedApiKey(key: string, serverUrl: string): Promi
 export async function verifyApiKey(key: string, serverUrl?: string): Promise<boolean> {
   const base = serverUrl !== undefined ? serverUrl : await getServerUrl()
   try {
-    const res = await platformFetch(absUrl(base, '/api/admin/verify'), {
+    const res = await platformFetch(base + '/api/admin/verify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ key }),
