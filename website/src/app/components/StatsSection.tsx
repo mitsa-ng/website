@@ -1,15 +1,12 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import { useApp } from '../AppContext'
-import { getAboutContent } from '@/lib/about'
-import type { AboutContent } from '@/lib/about'
+import { useAboutContent } from '@/lib/about'
 import Reveal from './Reveal'
 
 export default function StatsSection() {
   const { dict, locale } = useApp()
-  const [about, setAbout] = useState<AboutContent | null>(null)
-  useEffect(() => { getAboutContent().then(setAbout) }, [])
+  const about = useAboutContent()
   const stats = about?.stats ?? null
 
   return (

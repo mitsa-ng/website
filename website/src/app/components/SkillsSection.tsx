@@ -1,15 +1,12 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import { useApp } from '../AppContext'
-import { getAboutContent } from '@/lib/about'
-import type { AboutContent } from '@/lib/about'
+import { useAboutContent } from '@/lib/about'
 import Reveal from './Reveal'
 
 export default function SkillsSection() {
   const { dict, locale } = useApp()
-  const [about, setAbout] = useState<AboutContent | null>(null)
-  useEffect(() => { getAboutContent().then(setAbout) }, [])
+  const about = useAboutContent()
   const skills = about ? (locale === 'zh-TW' ? about.skillsZh : about.skillsEn) : null
 
   return (

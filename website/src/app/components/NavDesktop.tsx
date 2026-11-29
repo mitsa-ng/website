@@ -1,21 +1,12 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import { useApp, useSectionNav, SECTIONS } from '../AppContext'
-import { transformKeys } from '@/lib/transform'
+import { useSiteSettings } from '@/lib/useSiteSettings'
 
 export default function NavDesktop() {
   const { dict, locale, setDrawerOpen, toggleTheme, theme, setLocale } = useApp()
   const { current, go } = useSectionNav()
-  const [brand, setBrand] = useState('')
-
-  useEffect(() => {
-    const settings = (window as any).__SETTINGS__
-    if (settings) {
-      const normalized = transformKeys(settings) as Record<string, any>
-      if (normalized.brandText) setBrand(normalized.brandText)
-    }
-  }, [])
+  const brand = useSiteSettings().brand_text as string | undefined
 
   return (
     <div className="nav-desktop">

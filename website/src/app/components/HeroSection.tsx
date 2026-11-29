@@ -1,17 +1,13 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import { useApp } from '../AppContext'
-import { getAboutContent } from '@/lib/about'
-import type { AboutContent } from '@/lib/about'
+import { useAboutContent } from '@/lib/about'
 import { useImageLoaded } from '@/lib/useImageLoaded'
 import Reveal from './Reveal'
 
 export default function HeroSection() {
   const { dict, locale } = useApp()
-  const [about, setAbout] = useState<AboutContent | null>(null)
-  useEffect(() => { getAboutContent().then(setAbout) }, [])
-  const a = about
+  const a = useAboutContent()
   const avatarLoaded = useImageLoaded(a?.avatarUrl)
   const bgLoaded = useImageLoaded(a?.heroBgImage)
 

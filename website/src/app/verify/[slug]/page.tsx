@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useApp } from '@/app/AppContext'
 import { transformKeys } from '@/lib/transform'
+import { useAboutContent } from '@/lib/about'
+import { useSiteSettings } from '@/lib/useSiteSettings'
 import { QRCodeSVG } from 'qrcode.react'
 
 interface PostData {
@@ -26,25 +28,18 @@ export default function VerifyPage() {
   const [loading, setLoading] = useState(true)
   const [pastedContent, setPastedContent] = useState('')
   const [status, setStatus] = useState<VerifyStatus>('idle')
-  const [avatarUrl, setAvatarUrl] = useState('')
-  const [fingerprintEnabled, setFingerprintEnabled] = useState(false)
+  const avatarUrl = useAboutContent()?.avatarUrl ?? ''
+  const fingerprintEnabled = !!useSiteSettings().fingerprint_enabled
   const slug = params.slug as string
   const baseUrl = typeof window !== 'undefined' ? window.location.origin : ''
 
   useEffect(() => {
     if (!slug) return
-    Promise.all([
-      fetch(`/api/posts/${slug}`).then(r => r.json()),
-      fetch('/api/settings').then(r => r.json()),
-    ]).then(([postData, settingsData]) => {
-      if (postData.error) return
-      setPost(transformKeys<PostData>(postData))
-      const about = typeof settingsData.about_content === 'string'
-        ? JSON.parse(settingsData.about_content)
-        : settingsData.about_content
-      if (about?.avatarUrl) setAvatarUrl(about.avatarUrl)
-      setFingerprintEnabled(!!settingsData.fingerprint_enabled)
-    }).catch(() => {}).finally(() => setLoading(false))
+    fetch(`/api/posts/${slug}`)
+      .then(r => r.json())
+      .then(postData => { if (!postData.error) setPost(transformKeys<PostData>(postData)) })
+      .catch(() => {})
+      .finally(() => setLoading(false))
   }, [slug])
 
   const title = locale === 'zh-TW' ? post?.titleZh : post?.titleEn
