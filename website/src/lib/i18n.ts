@@ -34,11 +34,8 @@ export interface I18nDict {
   }
   services: {
     contact: string
-    starting: string
-    perMonth: string
   }
   contact: {
-    info: Record<string, string>
     form: {
       name: string
       email: string
@@ -80,9 +77,8 @@ const zh: I18nDict = {
   ],
   sections: { skills: '專業技能', experience: '經歷', education: '學歷', certifications: '專業認證' },
   blog: { readMore: '閱讀全文' },
-  services: { contact: '聯絡詳談', starting: '起', perMonth: '/ 月' },
+  services: { contact: '聯絡詳談' },
   contact: {
-    info: { 'Email': 'xingencai060@gmail.com', '回覆時間': '最快 24 小時內回覆', '地點': '台灣' },
     form: { name: '姓名', email: 'Email', message: '訊息', send: '送出訊息', sending: '傳送中…' },
     success: '感謝您的訊息！將在 24 小時內回覆',
     error: '請填寫完整資訊',
@@ -114,9 +110,8 @@ const en: I18nDict = {
   ],
   sections: { skills: 'Skills', experience: 'Experience', education: 'Education', certifications: 'Certifications' },
   blog: { readMore: 'Read More' },
-  services: { contact: 'Contact Us', starting: 'starting at', perMonth: '/ mo' },
+  services: { contact: 'Contact Us' },
   contact: {
-    info: { 'Email': 'xingencai060@gmail.com', 'Reply Time': 'Replies within 24h', 'Location': 'Taiwan' },
     form: { name: 'Name', email: 'Email', message: 'Message', send: 'Send Message', sending: 'Sending…' },
     success: 'Thank you! I\'ll respond within 24 hours.',
     error: 'Please fill in all fields',
