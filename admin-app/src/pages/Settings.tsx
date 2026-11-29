@@ -84,7 +84,7 @@ function TagInput({ tags, onChange, placeholder }: { tags: string[]; onChange: (
     if (v && !tags.includes(v)) { onChange([...tags, v]); setInput('') }
   }
   return (
-    <div className="tag-input-wrap" style={{ padding: '6px 8px', border: '1px solid var(--border)', borderRadius: 'var(--radius)', minHeight: 36 }}>
+    <div className="tag-input-wrap" style={{ padding: '6px 8px', border: '1px solid var(--border-input)', borderRadius: 'var(--radius)', minHeight: 36 }}>
       {tags.map(t => (
         <span key={t} className="tag-pill">
           {t}
