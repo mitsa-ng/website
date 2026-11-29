@@ -52,9 +52,7 @@ export default function VerifyPage() {
 
   const handleVerify = async () => {
     if (!pastedContent.trim() || !fingerprint) return
-    // Use the Web Crypto API (browser-native) instead of Node's crypto
-    // module, which is unavailable in client components at runtime.
-    // Output is lowercase hex to match the server-side SHA-256 fingerprint.
+    // Lowercase hex, to match the server-side SHA-256 fingerprint.
     const data = new TextEncoder().encode(pastedContent)
     const digest = await crypto.subtle.digest('SHA-256', data)
     const hash = [...new Uint8Array(digest)]
