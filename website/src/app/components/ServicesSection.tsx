@@ -28,14 +28,18 @@ export default function ServicesSection() {
         <h2>{dict.nav.services}</h2>
       </div>
       {!services?.length && <ListStatus items={services} error={error} text={dict.lists.services} />}
-      <div className="services-grid">
+      <div className="services-list">
         {(services || []).map((s, i) => (
-          <Reveal key={s.id} delay={i % 2}>
+          <Reveal key={s.id} delay={Math.min(i, 3)}>
             <div className="service-card">
-              <h3>{s[titleKey]}</h3>
-              <p>{s[descKey]}</p>
-              <div className="price">{s.price}</div>
-              <button className="btn btn-primary" onClick={() => go('contact')}>{dict.services.contact}</button>
+              <div>
+                <h3>{s[titleKey]}</h3>
+                <p>{s[descKey]}</p>
+              </div>
+              <div className="service-side">
+                <div className="price">{s.price}</div>
+                <button className="btn btn-outline" onClick={() => go('contact')}>{dict.services.contact}</button>
+              </div>
             </div>
           </Reveal>
         ))}
