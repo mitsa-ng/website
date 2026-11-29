@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next"
+import { Noto_Sans_TC, Space_Grotesk } from 'next/font/google'
 import { headers } from 'next/headers'
 import { fetchSettings } from '@/lib/settings'
 import { SITE_ORIGIN } from '@/lib/seo'
@@ -8,6 +9,9 @@ import GAScript from "./components/GAScript"
 import VisitTracker from "./components/VisitTracker"
 
 const DEFAULT_LOCALE = 'en'
+
+const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk' })
+const notoSansTC = Noto_Sans_TC({ preload: false, variable: '--font-noto-tc' })
 
 export async function generateMetadata(): Promise<Metadata> {
   const h = await headers()
@@ -93,7 +97,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const clientSettings = JSON.stringify(s)
 
   return (
-    <html lang={lang} data-locale={locale} className="h-full antialiased" style={{ colorScheme: 'light dark' }}>
+    <html lang={lang} data-locale={locale} className={`${spaceGrotesk.variable} ${notoSansTC.variable} h-full antialiased`} style={{ colorScheme: 'light dark' }}>
       <head />
       <body className="h-full">
         <GAScript gaId={gaId} />
