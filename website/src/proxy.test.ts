@@ -124,6 +124,11 @@ describe('API and static paths bypass locale routing', () => {
     expect(redirectSpy).not.toHaveBeenCalled()
   })
 
+  it('allows PATCH in the API preflight (admin edits contacts with PATCH)', () => {
+    const res = proxy(req('/api/contact/1', { method: 'OPTIONS' }))
+    expect(res.headers.get('access-control-allow-methods')).toContain('PATCH')
+  })
+
   it('does not redirect Next.js assets', () => {
     proxy(req('/_next/static/chunks/app.js'))
     expect(redirectSpy).not.toHaveBeenCalled()
