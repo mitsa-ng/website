@@ -1,7 +1,6 @@
 'use client'
 
-import { usePathname, useRouter } from 'next/navigation'
-import { useApp, type PageSection } from '../AppContext'
+import { useApp, useSectionNav, SECTIONS, type PageSection } from '../AppContext'
 
 function IconPerson() {
   return <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" /><circle cx="12" cy="7" r="4" stroke="currentColor" strokeWidth="1.8" fill="none" /></svg>
@@ -22,50 +21,30 @@ function IconMail() {
   return <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="currentColor" strokeWidth="1.8" fill="none" /><polyline points="22,6 12,13 2,6" stroke="currentColor" strokeWidth="1.8" fill="none" /></svg>
 }
 
-const TABS: { key: PageSection; Icon: React.FC }[] = [
-  { key: 'about', Icon: IconPerson },
-  { key: 'portfolio', Icon: IconGrid },
-  { key: 'blog', Icon: IconArticle },
-  { key: 'services', Icon: IconServices },
-  { key: 'resume', Icon: IconResume },
-  { key: 'contact', Icon: IconMail },
-]
+const ICONS: Record<PageSection, React.FC> = {
+  about: IconPerson,
+  portfolio: IconGrid,
+  blog: IconArticle,
+  services: IconServices,
+  resume: IconResume,
+  contact: IconMail,
+}
 
 export default function TabBar() {
-  const pathname = usePathname()
-  const router = useRouter()
-  const { dict, locale, setNavigating } = useApp()
-  const isHome = pathname === '/' || pathname === ''
-  const currentSection = isHome ? 'about' : pathname.split('/')[1] || ''
-
-  const labels: Record<PageSection, string> = {
-    about: dict.nav.about,
-    portfolio: dict.nav.portfolio,
-    blog: dict.nav.blog,
-    services: dict.nav.services,
-    resume: dict.nav.resume,
-    contact: dict.nav.contact,
-  }
-
-  const handleClick = (key: PageSection) => {
-    setNavigating(true)
-    router.push(`/${locale}/${key}`)
-  }
-
-  const isActive = (key: PageSection) => currentSection === key
+  const { dict } = useApp()
+  const { current, go } = useSectionNav()
 
   return (
     <div className="app-tabs">
-      {TABS.map(tab => (
-        <button
-          key={tab.key}
-          className={isActive(tab.key) ? 'active' : ''}
-          onClick={() => handleClick(tab.key)}
-        >
-          <tab.Icon />
-          <span>{labels[tab.key]}</span>
-        </button>
-      ))}
+      {SECTIONS.map(key => {
+        const Icon = ICONS[key]
+        return (
+          <button key={key} className={current === key ? 'active' : ''} onClick={() => go(key)}>
+            <Icon />
+            <span>{dict.nav[key]}</span>
+          </button>
+        )
+      })}
     </div>
   )
 }

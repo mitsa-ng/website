@@ -1,26 +1,10 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
-import { useApp } from '../AppContext'
+import { useApp, useSectionNav, SECTIONS } from '../AppContext'
 
 export default function Drawer() {
-  const router = useRouter()
-  const { drawerOpen, setDrawerOpen, locale, setLocale, theme, toggleTheme, dict, setNavigating } = useApp()
-
-  const pages: { key: string; label: string }[] = [
-    { key: 'about', label: dict.nav.about },
-    { key: 'portfolio', label: dict.nav.portfolio },
-    { key: 'blog', label: dict.nav.blog },
-    { key: 'services', label: dict.nav.services },
-    { key: 'resume', label: dict.nav.resume },
-    { key: 'contact', label: dict.nav.contact },
-  ]
-
-  const navigate = (key: string) => {
-    setDrawerOpen(false)
-    setNavigating(true)
-    router.push(`/${locale}/${key}`)
-  }
+  const { drawerOpen, setDrawerOpen, locale, setLocale, theme, toggleTheme, dict } = useApp()
+  const { go } = useSectionNav()
 
   return (
     <>
@@ -33,13 +17,9 @@ export default function Drawer() {
           </button>
         </div>
         <div className="drawer-items">
-          {pages.map(p => (
-            <button
-              key={p.key}
-              className="drawer-item"
-              onClick={() => navigate(p.key)}
-            >
-              <span className="label">{p.label}</span>
+          {SECTIONS.map(key => (
+            <button key={key} className="drawer-item" onClick={() => go(key)}>
+              <span className="label">{dict.nav[key]}</span>
             </button>
           ))}
           <div className="drawer-divider" />

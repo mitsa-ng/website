@@ -1,7 +1,7 @@
 'use client'
 
 import { Suspense, useEffect } from 'react'
-import { useApp, type PageSection } from './AppContext'
+import { useApp, SECTIONS, type PageSection } from './AppContext'
 import StatusBar from './components/StatusBar'
 import NavDesktop from './components/NavDesktop'
 import TabBar from './components/TabBar'
@@ -48,7 +48,7 @@ function HomeContent() {
 
   useEffect(() => {
     const tab = searchParams.get('tab') as PageSection | null
-    if (tab && ['about','portfolio','blog','services','resume','contact'].includes(tab)) {
+    if (tab && SECTIONS.includes(tab)) {
       setActivePage(tab)
     }
   }, [searchParams, setActivePage])
@@ -57,8 +57,6 @@ function HomeContent() {
 }
 
 export default function Home() {
-  const pages: PageSection[] = ['about', 'portfolio', 'blog', 'services', 'resume', 'contact']
-
   return (
     <>
       <JsonLd type="website" />
@@ -68,7 +66,7 @@ export default function Home() {
       <NavDesktop />
       <Suspense fallback={null}><HomeContent /></Suspense>
       <div className="page-view">
-        {pages.map(p => (
+        {SECTIONS.map(p => (
           <PageView key={p} page={p} />
         ))}
       </div>

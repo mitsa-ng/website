@@ -1,9 +1,11 @@
 'use client'
 
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
 import { loadLocale, type Locale, type I18nDict } from '@/lib/i18n'
 
 export type PageSection = 'about' | 'portfolio' | 'blog' | 'services' | 'resume' | 'contact'
+export const SECTIONS: PageSection[] = ['about', 'portfolio', 'blog', 'services', 'resume', 'contact']
 
 function getLocaleFromHtml(): Locale {
   if (typeof window === 'undefined') return 'en'
@@ -94,4 +96,17 @@ export function useApp() {
   const ctx = useContext(AppContext)
   if (!ctx) throw new Error('useApp must be used within AppProvider')
   return ctx
+}
+
+export function useSectionNav() {
+  const { locale, setDrawerOpen, setNavigating } = useApp()
+  const router = useRouter()
+  const pathname = usePathname()
+  const current = pathname === '/' || pathname === '' ? 'about' : pathname.split('/')[1]
+  const go = (key: PageSection) => {
+    setDrawerOpen(false)
+    setNavigating(true)
+    router.push(`/${locale}/${key}`)
+  }
+  return { current, go }
 }
