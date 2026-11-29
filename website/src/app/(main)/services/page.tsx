@@ -1,6 +1,7 @@
 import { headers } from 'next/headers'
 import type { Metadata } from 'next'
-import ServicesPage from './client'
+import SectionPage from '../../components/SectionPage'
+import ServicesSection from '../../components/ServicesSection'
 
 export async function generateMetadata(): Promise<Metadata> {
   const h = await headers()
@@ -21,5 +22,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-  return <ServicesPage />
+  return <SectionPage><ServicesSection /></SectionPage>
 }

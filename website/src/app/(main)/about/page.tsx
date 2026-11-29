@@ -1,6 +1,11 @@
 import { headers } from 'next/headers'
 import type { Metadata } from 'next'
-import AboutPage from './client'
+import SectionPage from '../../components/SectionPage'
+import HeroSection from '../../components/HeroSection'
+import StatsSection from '../../components/StatsSection'
+import SkillsSection from '../../components/SkillsSection'
+import TimelineSection from '../../components/TimelineSection'
+import JsonLd from '../../components/JsonLd'
 
 export async function generateMetadata(): Promise<Metadata> {
   const h = await headers()
@@ -21,5 +26,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-  return <AboutPage />
+  return (
+    <>
+      <JsonLd type="person" />
+      <SectionPage>
+        <HeroSection />
+        <StatsSection />
+        <SkillsSection />
+        <TimelineSection />
+      </SectionPage>
+    </>
+  )
 }
