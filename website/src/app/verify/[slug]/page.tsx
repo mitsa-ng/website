@@ -28,7 +28,6 @@ export default function VerifyPage() {
   const [status, setStatus] = useState<VerifyStatus>('idle')
   const [avatarUrl, setAvatarUrl] = useState('')
   const [fingerprintEnabled, setFingerprintEnabled] = useState(false)
-  const [fingerprintMethod, setFingerprintMethod] = useState('hash')
   const slug = params.slug as string
   const baseUrl = typeof window !== 'undefined' ? window.location.origin : ''
 
@@ -45,7 +44,6 @@ export default function VerifyPage() {
         : settingsData.about_content
       if (about?.avatarUrl) setAvatarUrl(about.avatarUrl)
       setFingerprintEnabled(!!settingsData.fingerprint_enabled)
-      if (settingsData.fingerprint_method) setFingerprintMethod(settingsData.fingerprint_method)
     }).catch(() => {}).finally(() => setLoading(false))
   }, [slug])
 
@@ -54,10 +52,6 @@ export default function VerifyPage() {
 
   const handleVerify = async () => {
     if (!pastedContent.trim() || !fingerprint) return
-    if (fingerprintMethod === 'signature') {
-      setStatus('mismatch')
-      return
-    }
     // Use the Web Crypto API (browser-native) instead of Node's crypto
     // module, which is unavailable in client components at runtime.
     // Output is lowercase hex to match the server-side SHA-256 fingerprint.
@@ -132,7 +126,7 @@ export default function VerifyPage() {
         </div>
 
         <div className="verify-fingerprint">
-          <div className="verify-fp-label">Expected Fingerprint {fingerprintMethod === 'signature' ? '(Signed)' : '(SHA-256)'}</div>
+          <div className="verify-fp-label">Expected Fingerprint (SHA-256)</div>
           <code className="verify-fp-value">{fingerprint}</code>
         </div>
 
@@ -166,7 +160,7 @@ export default function VerifyPage() {
             <svg viewBox="0 0 24 24" width="24" height="24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z" fill="currentColor"/></svg>
             <div>
               <strong>Content verified</strong>
-              <p>The content matches the original fingerprint. It has not been tampered with.</p>
+              <p>The content matches the fingerprint this site published for the article.</p>
             </div>
           </div>
         )}
@@ -176,7 +170,7 @@ export default function VerifyPage() {
             <svg viewBox="0 0 24 24" width="24" height="24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z" fill="currentColor"/></svg>
             <div>
               <strong>Content modified</strong>
-              <p>The content does NOT match the original fingerprint. It may have been altered.</p>
+              <p>The content does not match the fingerprint this site published. It differs from the original.</p>
             </div>
           </div>
         )}
