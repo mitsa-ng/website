@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { rotateAdminApiKey, verifyRotatedApiKey } from '../lib/api'
 import { useLocale } from '../lib/LocaleContext'
 
@@ -10,15 +10,6 @@ export interface AdminKeyRotationProps {
 
 type RotationStatus = 'idle' | 'retry' | 'error'
 
-const FOCUSABLE_SELECTOR = [
-  'button:not([disabled])',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  'a[href]',
-  '[tabindex]:not([tabindex="-1"])',
-].join(',')
-
 export default function AdminKeyRotation({ serverUrl, onVerified, onClose }: AdminKeyRotationProps) {
   const { t } = useLocale()
   const [initToken, setInitToken] = useState('')
@@ -29,8 +20,7 @@ export default function AdminKeyRotation({ serverUrl, onVerified, onClose }: Adm
   const inFlightRef = useRef(false)
   const mountedRef = useRef(true)
   const operationGenerationRef = useRef(0)
-  const overlayRef = useRef<HTMLDivElement>(null)
-  const dialogRef = useRef<HTMLElement>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null)
   const tokenInputRef = useRef<HTMLInputElement>(null)
   const retryButtonRef = useRef<HTMLButtonElement>(null)
   const onCloseRef = useRef(onClose)
@@ -64,77 +54,12 @@ export default function AdminKeyRotation({ serverUrl, onVerified, onClose }: Adm
     }
   }, [])
 
-  useEffect(() => {
-    const overlay = overlayRef.current
-    const dialog = dialogRef.current
-    if (!overlay || !dialog) return
-
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    const inertedElements: Array<{ element: HTMLElement; wasInert: boolean }> = []
-    let foreground: HTMLElement | null = overlay
-
-    while (foreground?.parentElement) {
-      const parent: HTMLElement = foreground.parentElement
-      for (const sibling of Array.from(parent.children)) {
-        if (sibling === foreground || !(sibling instanceof HTMLElement)) continue
-        const wasInert = sibling.hasAttribute('inert')
-        inertedElements.push({ element: sibling, wasInert })
-        sibling.setAttribute('inert', '')
-      }
-      if (parent === document.body) break
-      foreground = parent
-    }
-
-    const focusInside = (preferLast = false) => {
-      const controls = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
-      const target = preferLast ? controls[controls.length - 1] : controls[0]
-      ;(target || dialog).focus()
-    }
-
-    const containFocus = (event: FocusEvent) => {
-      if (event.target instanceof Node && !dialog.contains(event.target)) {
-        event.stopPropagation()
-        focusInside()
-      }
-    }
-
-    const containKeyboard = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        event.stopPropagation()
-        if (inFlightRef.current) dialog.focus()
-        else handleClose()
-        return
-      }
-      if (event.key !== 'Tab') return
-
-      const controls = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
-      const activeIndex = controls.indexOf(document.activeElement as HTMLElement)
-      if (controls.length === 0 || activeIndex === -1) {
-        event.preventDefault()
-        const target = event.shiftKey ? controls[controls.length - 1] : controls[0]
-        ;(target || dialog).focus()
-      } else if (event.shiftKey && activeIndex === 0) {
-        event.preventDefault()
-        controls[controls.length - 1].focus()
-      } else if (!event.shiftKey && activeIndex === controls.length - 1) {
-        event.preventDefault()
-        controls[0].focus()
-      }
-    }
-
-    document.addEventListener('focusin', containFocus, true)
-    document.addEventListener('keydown', containKeyboard, true)
+  // Layout cleanup runs before React detaches the dialog, so close() still returns focus to the opener.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current!
+    dialog.showModal()
     tokenInputRef.current?.focus()
-
-    return () => {
-      document.removeEventListener('focusin', containFocus, true)
-      document.removeEventListener('keydown', containKeyboard, true)
-      for (const { element, wasInert } of inertedElements) {
-        if (!wasInert) element.removeAttribute('inert')
-      }
-      if (previousFocus?.isConnected) previousFocus.focus()
-    }
+    return () => dialog.close()
   }, [])
 
   useEffect(() => {
@@ -231,13 +156,20 @@ export default function AdminKeyRotation({ serverUrl, onVerified, onClose }: Adm
     }
   }
 
-  const handleOverlayClick = (event: MouseEvent<HTMLDivElement>) => {
-    if (event.target === event.currentTarget) handleClose()
-  }
-
   return (
-    <div ref={overlayRef} className="modal-overlay" onClick={handleOverlayClick}>
-      <section ref={dialogRef} className="modal" role="dialog" aria-modal="true" aria-labelledby="admin-key-rotation-title" tabIndex={-1}>
+    <dialog
+      ref={dialogRef}
+      className="modal"
+      aria-labelledby="admin-key-rotation-title"
+      tabIndex={-1}
+      // Chromium force-closes on a repeated Escape when only cancel is prevented, so stop the keydown instead.
+      onKeyDown={event => {
+        if (event.key !== 'Escape') return
+        event.preventDefault()
+        handleClose()
+      }}
+      onClick={event => { if (event.target === event.currentTarget) handleClose() }}
+    >
         <div className="modal-header">
           <h3 id="admin-key-rotation-title">{t.rotation.title}</h3>
           <button className="modal-close" type="button" onClick={handleClose} disabled={submitting} aria-label={t.rotation.close} style={{ minHeight: 44, minWidth: 44 }}>&times;</button>
@@ -276,7 +208,6 @@ export default function AdminKeyRotation({ serverUrl, onVerified, onClose }: Adm
             {t.rotation.close}
           </button>
         </div>
-      </section>
-    </div>
+    </dialog>
   )
 }
