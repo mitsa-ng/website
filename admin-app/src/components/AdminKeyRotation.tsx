@@ -170,44 +170,44 @@ export default function AdminKeyRotation({ serverUrl, onVerified, onClose }: Adm
       }}
       onClick={event => { if (event.target === event.currentTarget) handleClose() }}
     >
-        <div className="modal-header">
-          <h3 id="admin-key-rotation-title">{t.rotation.title}</h3>
-          <button className="modal-close" type="button" onClick={handleClose} disabled={submitting} aria-label={t.rotation.close} style={{ minHeight: 44, minWidth: 44 }}>&times;</button>
-        </div>
-        <div className="modal-body">
-          {status === 'retry' ? (
-            <>
-              <p className="form-error" role="status">{t.rotation.unreachable}</p>
-              <button ref={retryButtonRef} className="btn btn-primary btn-block" type="button" onClick={handleRetry} disabled={submitting} style={{ minHeight: 44 }}>
-                {t.rotation.retry}
-              </button>
-            </>
-          ) : (
-            <form onSubmit={handleRotate}>
-              <div className="form-group">
-                <label htmlFor="admin-init-token">{t.rotation.initToken}</label>
-                <input
-                  id="admin-init-token"
-                  ref={tokenInputRef}
-                  type="password"
-                  value={initToken}
-                  onChange={event => setInitToken(event.target.value)}
-                  autoComplete="off"
-                  required
-                  disabled={submitting}
-                  style={{ minHeight: 44 }}
-                />
-              </div>
-              {status === 'error' ? <p className="form-error" role="alert">{t.rotation.failed}</p> : null}
-              <button className="btn btn-primary btn-block" type="submit" disabled={submitting || !initToken.trim()} style={{ minHeight: 44 }}>
-                {t.rotation.rotate}
-              </button>
-            </form>
-          )}
-          <button className="btn btn-text btn-block" type="button" onClick={handleClose} disabled={submitting} style={{ marginTop: 12, minHeight: 44 }}>
-            {t.rotation.close}
-          </button>
-        </div>
+      <div className="modal-header">
+        <h3 id="admin-key-rotation-title">{t.rotation.title}</h3>
+        <button className="modal-close" type="button" onClick={handleClose} disabled={submitting} aria-label={t.rotation.close} style={{ minHeight: 44, minWidth: 44 }}>&times;</button>
+      </div>
+      <div className="modal-body">
+        {status === 'retry' ? (
+          <>
+            <p className="form-error" role="status">{t.rotation.unreachable}</p>
+            <button ref={retryButtonRef} className="btn btn-primary btn-block" type="button" onClick={handleRetry} disabled={submitting} style={{ minHeight: 44 }}>
+              {t.rotation.retry}
+            </button>
+          </>
+        ) : (
+          <form onSubmit={handleRotate}>
+            <div className="form-group">
+              <label htmlFor="admin-init-token">{t.rotation.initToken}</label>
+              <input
+                id="admin-init-token"
+                ref={tokenInputRef}
+                type="password"
+                value={initToken}
+                onChange={event => setInitToken(event.target.value)}
+                autoComplete="off"
+                required
+                disabled={submitting}
+                style={{ minHeight: 44 }}
+              />
+            </div>
+            {status === 'error' ? <p className="form-error" role="alert">{t.rotation.failed}</p> : null}
+            <button className="btn btn-primary btn-block" type="submit" disabled={submitting || !initToken.trim()} style={{ minHeight: 44 }}>
+              {t.rotation.rotate}
+            </button>
+          </form>
+        )}
+        <button className="btn btn-text btn-block" type="button" onClick={handleClose} disabled={submitting} style={{ marginTop: 12, minHeight: 44 }}>
+          {t.rotation.close}
+        </button>
+      </div>
     </dialog>
   )
 }
