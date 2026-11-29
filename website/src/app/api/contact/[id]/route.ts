@@ -5,26 +5,18 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const authError = await requireAdmin(req);
   if (authError) return authError;
 
-  try {
-    const { id } = await params;
-    const result = await query<any>('SELECT * FROM contacts WHERE id = $1', [Number(id)]);
-    if (result.length === 0) return Response.json({ error: 'Not found' }, { status: 404 });
-    return Response.json({ data: result[0] });
-  } catch (e) {
-    return Response.json({ error: String(e) }, { status: 500 });
-  }
+  const { id } = await params;
+  const result = await query<any>('SELECT * FROM contacts WHERE id = $1', [Number(id)]);
+  if (result.length === 0) return Response.json({ error: 'Not found' }, { status: 404 });
+  return Response.json({ data: result[0] });
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const authError = await requireAdmin(req);
   if (authError) return authError;
-  try {
-    const { id } = await params;
-    await query('DELETE FROM contacts WHERE id = $1', [Number(id)]);
-    return Response.json({ ok: true });
-  } catch (e) {
-    return Response.json({ error: String(e) }, { status: 500 });
-  }
+  const { id } = await params;
+  await query('DELETE FROM contacts WHERE id = $1', [Number(id)]);
+  return Response.json({ ok: true });
 }
 
 const CONTACT_COLUMNS: Record<string, string> = {
@@ -36,18 +28,14 @@ const CONTACT_COLUMNS: Record<string, string> = {
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const authError = await requireAdmin(req);
   if (authError) return authError;
-  try {
-    const { id } = await params;
-    const body = await req.json();
-    const entries = Object.entries(CONTACT_COLUMNS)
-      .filter(([k]) => body[k] !== undefined)
-      .map(([k, col], i) => ({ col, val: body[k], idx: i + 2 }));
-    if (entries.length === 0) return Response.json({ ok: true });
-    const sets = entries.map(e => `${e.col} = $${e.idx}`).join(', ');
-    const values = entries.map(e => e.val);
-    await query(`UPDATE contacts SET ${sets} WHERE id = $1`, [Number(id), ...values]);
-    return Response.json({ ok: true });
-  } catch (e) {
-    return Response.json({ error: String(e) }, { status: 500 });
-  }
+  const { id } = await params;
+  const body = await req.json();
+  const entries = Object.entries(CONTACT_COLUMNS)
+    .filter(([k]) => body[k] !== undefined)
+    .map(([k, col], i) => ({ col, val: body[k], idx: i + 2 }));
+  if (entries.length === 0) return Response.json({ ok: true });
+  const sets = entries.map(e => `${e.col} = $${e.idx}`).join(', ');
+  const values = entries.map(e => e.val);
+  await query(`UPDATE contacts SET ${sets} WHERE id = $1`, [Number(id), ...values]);
+  return Response.json({ ok: true });
 }

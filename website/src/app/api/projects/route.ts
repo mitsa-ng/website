@@ -11,34 +11,26 @@ export async function GET(req: Request) {
   const authError = includeDrafts ? await requireAdmin(req) : null;
   const authorized = includeDrafts && !authError;
 
-  try {
-    const data = authorized
-      ? await query<any>('SELECT * FROM projects ORDER BY sort_order DESC')
-      : await query<any>('SELECT * FROM projects WHERE published = true AND draft = false ORDER BY sort_order DESC');
-    return Response.json(data);
-  } catch (e) {
-    return Response.json({ error: String(e) }, { status: 500 });
-  }
+  const data = authorized
+    ? await query<any>('SELECT * FROM projects ORDER BY sort_order DESC')
+    : await query<any>('SELECT * FROM projects WHERE published = true AND draft = false ORDER BY sort_order DESC');
+  return Response.json(data);
 }
 
 export async function POST(req: Request) {
   const authError = await requireAdmin(req);
   if (authError) return authError;
 
-  try {
-    const body = await req.json();
-    const { titleZh, titleEn, descriptionZh, descriptionEn, tags, link, imageUrl, draft, published, sortOrder } = body;
+  const body = await req.json();
+  const { titleZh, titleEn, descriptionZh, descriptionEn, tags, link, imageUrl, draft, published, sortOrder } = body;
 
-    const result = await query<any>(
-      `INSERT INTO projects (title_zh, title_en, description_zh, description_en, tags, link, image_url, draft, published, sort_order)
-       VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, $10)
-       RETURNING *`,
-      [titleZh, titleEn, descriptionZh || '', descriptionEn || '', JSON.stringify(tags ?? []), link || null, imageUrl || null, draft ?? true, published ?? false, sortOrder ?? 0]
-    );
+  const result = await query<any>(
+    `INSERT INTO projects (title_zh, title_en, description_zh, description_en, tags, link, image_url, draft, published, sort_order)
+     VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, $10)
+     RETURNING *`,
+    [titleZh, titleEn, descriptionZh || '', descriptionEn || '', JSON.stringify(tags ?? []), link || null, imageUrl || null, draft ?? true, published ?? false, sortOrder ?? 0]
+  );
 
-    revalidatePath('/');
-    return Response.json(result[0]);
-  } catch (e) {
-    return Response.json({ error: String(e) }, { status: 500 });
-  }
+  revalidatePath('/');
+  return Response.json(result[0]);
 }
