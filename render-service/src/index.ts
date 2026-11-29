@@ -1,6 +1,5 @@
 import express from 'express';
 import cors from 'cors';
-import cron from 'node-cron';
 import nodemailer from 'nodemailer';
 import { db } from './db.js';
 import { posts, contacts } from './schema.js';
@@ -94,13 +93,8 @@ async function sendContactNotifications() {
   }
 }
 
-cron.schedule('* * * * *', () => {
-  publishScheduledPosts();
-});
-
-cron.schedule('*/5 * * * *', () => {
-  sendContactNotifications();
-});
+setInterval(publishScheduledPosts, 60_000);
+setInterval(sendContactNotifications, 300_000);
 
 app.listen(PORT, () => {
   console.log(`Render service running on port ${PORT}`);
