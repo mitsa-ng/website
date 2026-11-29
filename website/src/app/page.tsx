@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense } from 'react'
+import { Suspense, useEffect } from 'react'
 import { useApp, type PageSection } from './AppContext'
 import Splash from './components/Splash'
 import StatusBar from './components/StatusBar'
@@ -19,14 +19,13 @@ import ResumeSection from './components/ResumeSection'
 import ContactSection from './components/ContactSection'
 import JsonLd from './components/JsonLd'
 import ParkBanner from './components/ParkBanner'
-import { useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 
 function PageView({ page }: { page: PageSection }) {
   const { activePage } = useApp()
 
   return (
-    <div className={`page${activePage === page ? ' active' : ''}${activePage !== page && activePage !== page ? '' : ''}`}>
+    <div className={`page${activePage === page ? ' active' : ''}`}>
       {page === 'about' && (
         <>
           <HeroSection />
@@ -59,8 +58,6 @@ function HomeContent() {
 }
 
 export default function Home() {
-  const { activePage } = useApp()
-
   const pages: PageSection[] = ['about', 'portfolio', 'blog', 'services', 'resume', 'contact']
 
   return (
