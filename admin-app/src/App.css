@@ -296,12 +296,6 @@ body { font: 14px/1.5 var(--font); background: var(--bg); color: var(--fg); -web
 .stat-card-admin {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius-lg); padding: 24px;
-  transition: box-shadow var(--transition), transform var(--transition);
-  cursor: default;
-}
-.stat-card-admin:hover {
-  box-shadow: var(--shadow);
-  transform: translateY(-2px);
 }
 .stat-value {
   font-size: 34px; font-weight: 700; letter-spacing: -0.03em;
