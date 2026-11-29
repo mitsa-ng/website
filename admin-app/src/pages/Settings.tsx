@@ -109,22 +109,11 @@ export default function Settings() {
   const [key, setKeyState] = useState('')
   const [url, setUrlState] = useState('')
   const [saved, setSaved] = useState(false)
-  const [site, setSite] = useState<SiteSettings>(defaultSettings)
-  const [about, setAbout] = useState<AboutContent>(defaultAbout)
-  const [siteSaved, setSiteSaved] = useState(false)
-  const [fingerprintSaved, setFingerprintSaved] = useState(false)
-  const [loading, setLoading] = useState(true)
   const [rotationTarget, setRotationTarget] = useState<RotationTarget | null>(null)
 
   useEffect(() => {
     getApiKey().then(k => setKeyState(k || ''))
     getServerUrl().then(setUrlState)
-    apiGetRaw<any>('/api/settings').then(s => {
-      setSite({ ...defaultSettings, ...s })
-      const raw = s.about_content
-      setAbout(raw ? { ...defaultAbout(), ...(typeof raw === 'string' ? JSON.parse(raw) : raw) } : defaultAbout())
-      setLoading(false)
-    }).catch(() => setLoading(false))
   }, [])
 
   const handleSave = async () => {
@@ -149,29 +138,6 @@ export default function Settings() {
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)
   }
-
-  const handleSiteSave = async () => {
-    try {
-      const payload = { ...site, about_content: about }
-      await apiPutRaw('/api/settings', payload)
-      setSiteSaved(true)
-      setTimeout(() => setSiteSaved(false), 2000)
-    } catch (e: any) {
-      alert(t.settings.error + ': ' + (e.message || e))
-    }
-  }
-
-  const handleFingerprintSave = async () => {
-    try {
-      await apiPutRaw('/api/settings', site)
-      setFingerprintSaved(true)
-      setTimeout(() => setFingerprintSaved(false), 2000)
-    } catch (e: any) {
-      alert(t.settings.error + ': ' + (e.message || e))
-    }
-  }
-
-  const updateAbout = (patch: Partial<AboutContent>) => setAbout(p => ({ ...p, ...patch }))
 
   return (
     <div className="page">
@@ -201,6 +167,66 @@ export default function Settings() {
         />
       ) : null}
 
+      <SiteSettingsForm />
+    </div>
+  )
+}
+
+function SiteSettingsForm() {
+  const { t } = useLocale()
+  const [site, setSite] = useState<SiteSettings>(defaultSettings)
+  const [about, setAbout] = useState<AboutContent>(defaultAbout)
+  const [siteSaved, setSiteSaved] = useState(false)
+  const [fingerprintSaved, setFingerprintSaved] = useState(false)
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const loading = loadState === 'loading'
+
+  const load = () => {
+    setLoadState('loading')
+    apiGetRaw<any>('/api/settings').then(s => {
+      setSite({ ...defaultSettings, ...s })
+      const raw = s.about_content
+      setAbout(raw ? { ...defaultAbout(), ...(typeof raw === 'string' ? JSON.parse(raw) : raw) } : defaultAbout())
+      setLoadState('ready')
+    }).catch(() => setLoadState('failed'))
+  }
+
+  useEffect(load, [])
+
+  const handleSiteSave = async () => {
+    try {
+      const payload = { ...site, about_content: about }
+      await apiPutRaw('/api/settings', payload)
+      setSiteSaved(true)
+      setTimeout(() => setSiteSaved(false), 2000)
+    } catch (e: any) {
+      alert(t.settings.error + ': ' + (e.message || e))
+    }
+  }
+
+  const handleFingerprintSave = async () => {
+    try {
+      await apiPutRaw('/api/settings', site)
+      setFingerprintSaved(true)
+      setTimeout(() => setFingerprintSaved(false), 2000)
+    } catch (e: any) {
+      alert(t.settings.error + ': ' + (e.message || e))
+    }
+  }
+
+  const updateAbout = (patch: Partial<AboutContent>) => setAbout(p => ({ ...p, ...patch }))
+
+  if (loadState === 'failed') {
+    return (
+      <div className="card-form" style={{ maxWidth: 500, marginBottom: 24 }}>
+        <p className="form-error" role="alert">{t.loadFailed}</p>
+        <button className="btn btn-outline" onClick={load}>{t.retry}</button>
+      </div>
+    )
+  }
+
+  return (
+    <>
       <div className="card-form" style={{ maxWidth: 500, marginBottom: 24 }}>
         <h3 style={{ marginBottom: 16, fontSize: 16 }}>{t.settings.siteSection}</h3>
         {loading ? (
@@ -552,6 +578,6 @@ export default function Settings() {
           </div>
         </div>
       )}
-    </div>
+    </>
   )
 }

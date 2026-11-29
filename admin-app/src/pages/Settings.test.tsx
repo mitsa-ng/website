@@ -117,3 +117,27 @@ describe('Settings rotation', () => {
     expect(getComputedStyle(rotationEntry).minHeight).toBe('44px')
   })
 })
+
+describe('Settings site data', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem: vi.fn() })
+  })
+
+  afterEach(cleanup)
+
+  it('shows a retryable error instead of empty site fields when loading fails', async () => {
+    const user = userEvent.setup()
+    vi.mocked(api.apiGetRaw)
+      .mockRejectedValueOnce(new Error('down'))
+      .mockResolvedValueOnce({ contact_email: 'owner@example.com' })
+    render(<LocaleProvider><Settings /></LocaleProvider>)
+
+    await screen.findByRole('alert')
+    expect(screen.queryByText('Contact Email')).toBeNull()
+    expect(screen.getByLabelText('API Key')).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+    await screen.findByDisplayValue('owner@example.com')
+  })
+})
