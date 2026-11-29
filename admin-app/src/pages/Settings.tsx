@@ -37,8 +37,7 @@ interface SiteSettings {
   site_icon?: string
   about_content?: AboutContent
   fingerprint_enabled?: boolean
-  fingerprint_method?: 'hash' | 'signature'
-  fingerprint_public_key?: string
+  fingerprint_method?: 'hash'
 }
 
 interface RotationTarget {
@@ -184,7 +183,7 @@ function SiteSettingsForm() {
   const load = () => {
     setLoadState('loading')
     apiGetRaw<any>('/api/settings').then(s => {
-      setSite({ ...defaultSettings, ...s })
+      setSite({ ...defaultSettings, ...s, fingerprint_method: 'hash' })
       const raw = s.about_content
       setAbout(raw ? { ...defaultAbout(), ...(typeof raw === 'string' ? JSON.parse(raw) : raw) } : defaultAbout())
       setLoadState('ready')
@@ -301,31 +300,6 @@ function SiteSettingsForm() {
                 Enable Content Fingerprint
               </label>
             </div>
-            {site.fingerprint_enabled && (
-              <>
-                <div className="form-group">
-                  <label>Method</label>
-                  <select
-                    value={site.fingerprint_method || 'hash'}
-                    onChange={e => setSite(s => ({ ...s, fingerprint_method: e.target.value as 'hash' | 'signature' }))}
-                    style={{ padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', fontSize: 14, background: 'var(--surface-warm)' }}
-                  >
-                    <option value="hash">SHA-256 Hash</option>
-                    <option value="signature">Digital Signature (coming soon)</option>
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label>Public Key (for signature verification)</label>
-                  <textarea
-                    rows={3}
-                    value={site.fingerprint_public_key || ''}
-                    onChange={e => setSite(s => ({ ...s, fingerprint_public_key: e.target.value }))}
-                    placeholder="PEM public key for signature verification..."
-                    style={{ fontSize: 11, fontFamily: 'monospace' }}
-                  />
-                </div>
-              </>
-            )}
             <div className="form-actions" style={{ marginTop: 12 }}>
               <button className="btn btn-primary" onClick={handleFingerprintSave}>{fingerprintSaved ? t.settings.saved : t.settings.save}</button>
             </div>

@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LocaleProvider } from '../lib/LocaleContext'
@@ -139,5 +139,17 @@ describe('Settings site data', () => {
 
     await user.click(screen.getByRole('button', { name: 'Retry' }))
     await screen.findByDisplayValue('owner@example.com')
+  })
+
+  it('offers no signature method and saves hash over a stored signature value', async () => {
+    const user = userEvent.setup()
+    vi.mocked(api.apiGetRaw).mockResolvedValueOnce({ fingerprint_enabled: true, fingerprint_method: 'signature' })
+    render(<LocaleProvider><Settings /></LocaleProvider>)
+
+    const card = (await screen.findByText('Content Fingerprint')).closest('.card-form') as HTMLElement
+    expect(within(card).queryAllByText(/signature/i)).toHaveLength(0)
+    await user.click(within(card).getByRole('button', { name: 'Save' }))
+
+    expect(api.apiPutRaw).toHaveBeenCalledWith('/api/settings', expect.objectContaining({ fingerprint_method: 'hash' }))
   })
 })
