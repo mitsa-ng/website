@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import { headers } from 'next/headers'
 import type { Metadata } from 'next'
@@ -30,6 +31,14 @@ function toISO(d: Date | string | null): string | undefined {
   return date.toISOString()
 }
 
+const getPost = cache(async (slug: string): Promise<PostRow | undefined> => {
+  const rows = await query<PostRow>(
+    'SELECT * FROM posts WHERE slug = $1 AND published = true AND draft = false LIMIT 1',
+    [slug],
+  )
+  return rows[0]
+})
+
 export async function generateStaticParams() {
   try {
     const rows = await query<{ slug: string }>(
@@ -47,13 +56,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const locale = h.get('x-locale') || 'en'
 
   try {
-    const rows = await query<PostRow>(
-      'SELECT * FROM posts WHERE slug = $1 AND published = true AND draft = false LIMIT 1',
-      [slug],
-    )
-    if (rows.length === 0) return { title: 'Post Not Found' }
+    const post = await getPost(slug)
+    if (!post) return { title: 'Post Not Found' }
 
-    const post = rows[0]
     const isZh = locale === 'zh-TW'
     const title = isZh ? post.title_zh : post.title_en
     const description = isZh ? post.excerpt_zh : post.excerpt_en
@@ -83,18 +88,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const h = await headers()
   const locale = h.get('x-locale') || 'en'
 
-  let rows: PostRow[]
+  let post: PostRow | undefined
   try {
-    rows = await query<PostRow>(
-      'SELECT * FROM posts WHERE slug = $1 AND published = true AND draft = false LIMIT 1',
-      [slug],
-    )
+    post = await getPost(slug)
   } catch {
     notFound()
   }
-  if (rows.length === 0) notFound()
+  if (!post) notFound()
 
-  const post = rows[0]
   const isZh = locale === 'zh-TW'
   const title = isZh ? post.title_zh : post.title_en
   const content = isZh ? post.content_zh : post.content_en
