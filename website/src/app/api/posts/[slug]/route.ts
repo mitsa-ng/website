@@ -17,14 +17,17 @@ async function getFingerprintSettings() {
   };
 }
 
-export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const result = await query<any>(
+  const [post] = await query<any>(
     'SELECT * FROM posts WHERE slug = $1 LIMIT 1',
     [slug]
   );
-  if (result.length === 0) return corsResponse({ error: 'not found' }, { status: 404 });
-  return corsResponse(result[0]);
+  const isPublic = post?.published && !post.draft;
+  if (!post || (!isPublic && await requireAdmin(req))) {
+    return corsResponse({ error: 'not found' }, { status: 404 });
+  }
+  return corsResponse(post);
 }
 
 export async function PUT(req: Request, { params }: { params: Promise<{ slug: string }> }) {
