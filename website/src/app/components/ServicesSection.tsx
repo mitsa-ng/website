@@ -3,6 +3,7 @@
 import { useApp, useSectionNav } from '../AppContext'
 import { usePoll } from '@/lib/usePoll'
 import Reveal from './Reveal'
+import ListStatus from './ListStatus'
 
 interface Service {
   id: number
@@ -17,7 +18,7 @@ interface Service {
 export default function ServicesSection() {
   const { dict, locale } = useApp()
   const { go } = useSectionNav()
-  const { data: services } = usePoll<Service[]>('/api/services')
+  const { data: services, error } = usePoll<Service[]>('/api/services')
 
   const titleKey = locale === 'zh-TW' ? 'titleZh' as const : 'titleEn' as const
   const descKey = locale === 'zh-TW' ? 'descriptionZh' as const : 'descriptionEn' as const
@@ -27,6 +28,7 @@ export default function ServicesSection() {
       <div className="page-header">
         <h2>{dict.nav.services}</h2>
       </div>
+      {!services?.length && <ListStatus items={services} error={error} text={dict.lists.services} />}
       <div className="services-grid">
         {(services || []).map((s, i) => (
           <Reveal key={s.id} delay={i % 2}>

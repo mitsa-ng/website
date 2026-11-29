@@ -26,6 +26,7 @@ export default function VerifyPage() {
   const { locale } = useApp()
   const [post, setPost] = useState<PostData | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [pastedContent, setPastedContent] = useState('')
   const [status, setStatus] = useState<VerifyStatus>('idle')
   const avatarUrl = useAboutContent()?.avatarUrl ?? ''
@@ -36,9 +37,13 @@ export default function VerifyPage() {
   useEffect(() => {
     if (!slug) return
     fetch(`/api/posts/${slug}`)
-      .then(r => r.json())
-      .then(postData => { if (!postData.error) setPost(transformKeys<PostData>(postData)) })
-      .catch(() => {})
+      .then(r => {
+        if (r.status === 404) return null
+        if (!r.ok) throw new Error(`HTTP ${r.status}`)
+        return r.json()
+      })
+      .then(postData => { if (postData) setPost(transformKeys<PostData>(postData)) })
+      .catch(() => setLoadFailed(true))
       .finally(() => setLoading(false))
   }, [slug])
 
@@ -73,6 +78,17 @@ export default function VerifyPage() {
       <div className="verify-page">
         <div className="verify-container">
           <p className="verify-message">Content fingerprint is disabled for this site.</p>
+          <button className="btn btn-outline" onClick={() => router.push(`/blog/${slug}`)}>Back to article</button>
+        </div>
+      </div>
+    )
+  }
+
+  if (loadFailed) {
+    return (
+      <div className="verify-page">
+        <div className="verify-container">
+          <p className="verify-message">Couldn&apos;t load this article. Reload the page to try again.</p>
           <button className="btn btn-outline" onClick={() => router.push(`/blog/${slug}`)}>Back to article</button>
         </div>
       </div>

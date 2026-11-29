@@ -4,6 +4,7 @@ import { useApp } from '../AppContext'
 import { usePoll } from '@/lib/usePoll'
 import { useImageLoaded } from '@/lib/useImageLoaded'
 import Reveal from './Reveal'
+import ListStatus from './ListStatus'
 
 interface Project {
   id: number
@@ -29,7 +30,7 @@ function ProjectThumb({ url }: { url: string | null | undefined }) {
 
 export default function PortfolioSection() {
   const { dict, locale } = useApp()
-  const { data: projects } = usePoll<Project[]>('/api/projects')
+  const { data: projects, error } = usePoll<Project[]>('/api/projects')
 
   const titleKey = locale === 'zh-TW' ? 'titleZh' as const : 'titleEn' as const
   const descKey = locale === 'zh-TW' ? 'descriptionZh' as const : 'descriptionEn' as const
@@ -38,8 +39,9 @@ export default function PortfolioSection() {
     <>
       <div className="page-header">
         <h2>{dict.nav.portfolio}</h2>
-        <span className="count">{(projects || []).length}</span>
+        {projects && <span className="count">{projects.length}</span>}
       </div>
+      {!projects?.length && <ListStatus items={projects} error={error} text={dict.lists.projects} />}
       <div className="project-grid">
         {(projects || []).map((p, i) => {
           const card = (
