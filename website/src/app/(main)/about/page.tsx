@@ -2,7 +2,6 @@ import { headers } from 'next/headers'
 import { localizedMetadata } from '@/lib/seo'
 import SectionPage from '../../components/SectionPage'
 import HeroSection from '../../components/HeroSection'
-import StatsSection from '../../components/StatsSection'
 import SkillsSection from '../../components/SkillsSection'
 import TimelineSection from '../../components/TimelineSection'
 import JsonLd from '../../components/JsonLd'
@@ -21,7 +20,6 @@ export default function Page() {
       <JsonLd type="person" />
       <SectionPage>
         <HeroSection />
-        <StatsSection />
         <SkillsSection />
         <TimelineSection />
       </SectionPage>
