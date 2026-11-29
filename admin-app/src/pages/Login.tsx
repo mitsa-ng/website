@@ -92,7 +92,6 @@ export default function Login({ onLogin }: Props) {
     }
   }
 
-  // Setup Mode - First time configuration
   if (mode === 'setup') {
     return (
       <div className="login-screen">
