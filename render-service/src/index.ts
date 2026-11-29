@@ -1,6 +1,7 @@
 import nodemailer from 'nodemailer';
 import { db } from './db.js';
 import { posts, contacts } from './schema.js';
+import { contactEmailHtml } from './contactEmail.js';
 import { eq, and, isNotNull, lte } from 'drizzle-orm';
 
 async function publishScheduledPosts() {
@@ -63,12 +64,7 @@ async function sendContactNotifications() {
           to: notifyEmail,
           subject: `New Contact: ${c.name}`,
           text: `Name: ${c.name}\nEmail: ${c.email}\nDate: ${c.createdAt}\n\nMessage:\n${c.message}`,
-          html: `<h2>New Contact Message</h2>
-<p><strong>Name:</strong> ${c.name}</p>
-<p><strong>Email:</strong> ${c.email}</p>
-<p><strong>Date:</strong> ${c.createdAt}</p>
-<hr>
-<p>${c.message.replace(/\n/g, '<br>')}</p>`,
+          html: contactEmailHtml(c),
         });
         await db.update(contacts).set({ notified: true }).where(eq(contacts.id, c.id));
         console.log(`Notified for contact from: ${c.name}`);
