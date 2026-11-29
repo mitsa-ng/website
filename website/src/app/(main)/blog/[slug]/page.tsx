@@ -23,13 +23,6 @@ interface PostRow {
   fingerprint_en: string | null
 }
 
-function formatDate(d: Date | string | null): string {
-  if (!d) return ''
-  const date = typeof d === 'string' ? new Date(d) : d
-  if (isNaN(date.getTime())) return ''
-  return date.toISOString().slice(0, 10)
-}
-
 function toISO(d: Date | string | null): string | undefined {
   if (!d) return undefined
   const date = typeof d === 'string' ? new Date(d) : d
@@ -106,7 +99,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const title = isZh ? post.title_zh : post.title_en
   const content = isZh ? post.content_zh : post.content_en
   const fingerprint = isZh ? post.fingerprint_zh : post.fingerprint_en
-  const publishedAt = formatDate(post.published_at)
+  const publishedAt = toISO(post.published_at)?.slice(0, 10) ?? ''
 
   return (
     <div className="page active page-entering">
