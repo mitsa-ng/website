@@ -134,11 +134,6 @@ export async function setConfig(config: AdminConfig): Promise<void> {
   localStorage.setItem(CONFIG_KEY, JSON.stringify(config))
 }
 
-export async function isConfigured(): Promise<boolean> {
-  const config = await getConfig()
-  return !!(config && config.serverUrl && config.apiSecret)
-}
-
 export async function getApiKey(): Promise<string | null> {
   return localStorage.getItem('api_key')
 }
@@ -210,21 +205,6 @@ export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
 function absUrl(base: string, path: string): string {
   if (base) return `${base}${path}`
   return path
-}
-
-export async function initApiKey(serverUrl?: string, force?: boolean, initToken?: string): Promise<string> {
-  const base = serverUrl !== undefined ? serverUrl : await getServerUrl()
-  const body = force ? JSON.stringify({ force: true }) : undefined
-  const headers: Record<string, string> = {}
-  if (body) headers['Content-Type'] = 'application/json'
-  if (initToken) headers['X-Admin-Init-Token'] = initToken
-  const res = await platformFetch(absUrl(base, '/api/admin/init'), {
-    method: 'POST',
-    headers: Object.keys(headers).length ? headers : undefined,
-    body,
-  })
-  const data = await res.json()
-  return data.raw
 }
 
 export type RotationVerification = 'verified' | 'rejected' | 'unreachable'

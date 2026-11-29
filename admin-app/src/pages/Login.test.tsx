@@ -9,7 +9,6 @@ vi.mock('../lib/api', () => ({
   addProfile: vi.fn(() => ({ id: 'profile-1' })),
   getConfig: vi.fn(() => Promise.resolve(null)),
   getProfiles: vi.fn(() => []),
-  initApiKey: vi.fn(),
   rotateAdminApiKey: vi.fn(),
   setActiveProfileId: vi.fn(),
   setApiKey: vi.fn(() => Promise.resolve()),
