@@ -24,7 +24,7 @@ export default function ContactEdit() {
     if (!id) return
     apiGet<{ data: ContactData }>(`/api/contact/${id}`)
       .then(res => setContact(res.data))
-      .catch(e => setError(e.message))
+      .catch(e => setError(e.message || t.contacts.loadFailed))
       .finally(() => setLoading(false))
   }, [id])
 

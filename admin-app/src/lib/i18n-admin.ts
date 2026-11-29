@@ -198,6 +198,7 @@ export const dict = {
       delete: '刪除',
       confirmDelete: '確定刪除此訊息？',
       empty: '尚無任何訊息。',
+      loadFailed: '無法載入此訊息，請確認伺服器連線。',
     },
     // SEO
     seo: {
@@ -493,6 +494,7 @@ export const dict = {
       delete: 'Delete',
       confirmDelete: 'Delete this message?',
       empty: 'No messages yet.',
+      loadFailed: 'Could not load this message. Check the server connection.',
     },
     // SEO
     seo: {
