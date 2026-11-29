@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect } from 'react'
 import { useApp, type PageSection } from './AppContext'
-import Splash from './components/Splash'
 import StatusBar from './components/StatusBar'
 import NavDesktop from './components/NavDesktop'
 import TabBar from './components/TabBar'
@@ -65,7 +64,6 @@ export default function Home() {
       <JsonLd type="website" />
       <JsonLd type="person" />
       <ParkBanner />
-      <Splash />
       <StatusBar />
       <NavDesktop />
       <Suspense fallback={null}><HomeContent /></Suspense>
