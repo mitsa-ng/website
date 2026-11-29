@@ -2,16 +2,10 @@
 
 import { useEffect, useState } from 'react'
 import { getAboutContent } from '@/lib/about'
-import {
-  websiteJsonLd,
-  personJsonLd,
-  articleJsonLd,
-  breadcrumbJsonLd,
-} from '@/lib/seo'
+import { websiteJsonLd, personJsonLd } from '@/lib/seo'
 
 interface Props {
-  type: 'website' | 'person' | 'article' | 'breadcrumb'
-  data?: Record<string, unknown>
+  type: 'website' | 'person'
 }
 
 interface SeoSettings {
@@ -19,7 +13,7 @@ interface SeoSettings {
   author_url?: string
 }
 
-export default function JsonLd({ type, data }: Props) {
+export default function JsonLd({ type }: Props) {
   const [about, setAbout] = useState<{ nameEn?: string; avatarUrl?: string } | null>(null)
   const [seoSettings, setSeoSettings] = useState<SeoSettings | null>(null)
 
@@ -51,15 +45,6 @@ export default function JsonLd({ type, data }: Props) {
         image: about?.avatarUrl,
         url: seoSettings?.author_url,
       })
-      break
-    case 'article':
-      json = articleJsonLd({
-        ...data as any,
-        authorName: seoSettings?.author_name || about?.nameEn,
-      })
-      break
-    case 'breadcrumb':
-      json = breadcrumbJsonLd(data as any)
       break
     default:
       return null
