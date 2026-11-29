@@ -10,8 +10,8 @@ import JsonLd from '../../components/JsonLd'
 export async function generateMetadata() {
   return localizedMetadata(
     (await headers()).get('x-locale'),
-    ['關於', '認識 Nati — 全端開發者、UI 設計師與創意問題解決者。'],
-    ['About', 'About Nati — full-stack developer, UI designer, and creative problem solver.'],
+    ['關於', '認識 Nati：全端開發者、UI 設計師與創意問題解決者。'],
+    ['About', 'About Nati: full-stack developer, UI designer, and creative problem solver.'],
   )
 }
 

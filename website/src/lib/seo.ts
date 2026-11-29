@@ -12,7 +12,7 @@ export function websiteJsonLd(overrides?: { name?: string; description?: string 
     '@type': 'WebSite',
     name: overrides?.name || "Nati's Web",
     url: SITE_ORIGIN,
-    description: overrides?.description || "Nati's personal portfolio & blog — full-stack developer, UI designer, and creative problem solver.",
+    description: overrides?.description || "Nati's personal portfolio & blog. Full-stack developer, UI designer, and creative problem solver.",
   }
 }
 
