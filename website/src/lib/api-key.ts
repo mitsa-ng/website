@@ -10,13 +10,6 @@ const PREFIX = 'pw';
 const SCRYPT_KEYLEN = 64;
 const SCRYPT_PARAMS = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 
-interface ScryptParams {
-  N: number;
-  r: number;
-  p: number;
-  maxmem?: number;
-}
-
 /**
  * Embedded checksum in the raw key (visible to the user). This is NOT a
  * security feature — it only lets humans detect a typo'd key before it
@@ -71,8 +64,7 @@ export function verifyApiKeyHash(raw: string, stored: string): boolean {
 
     // maxmem must cover 128 * N * r; use a generous bound so legacy/changed
     // params in stored hashes still verify.
-    const params: ScryptParams = { N, r, p, maxmem: Math.max(64 * 1024 * 1024, 128 * N * r * 2) };
-    const computed = scryptSync(raw, salt, expectedHash.length, params);
+    const computed = scryptSync(raw, salt, expectedHash.length, { N, r, p, maxmem: Math.max(64 * 1024 * 1024, 128 * N * r * 2) });
     return computed.length === expectedHash.length && timingSafeEqual(computed, expectedHash);
   } catch {
     return false;
@@ -87,15 +79,9 @@ export function generateApiKey(label: string) {
   return { raw, hash, prefix: PREFIX };
 }
 
-/**
- * Verify a raw key + stored hash, including the embedded checksum check.
- * Kept as the single entry point used by auth.ts / verify route so those
- * callers don't need to know about the checksum step.
- */
+// Expects a key that already passed validateApiKeyFormat.
 export function verifyApiKey(rawKey: string, storedHash: string): boolean {
   const parts = rawKey.split('_');
-  if (parts.length !== 3) return false;
-  if (parts[0] !== PREFIX) return false;
   if (customChecksum(parts[1]) !== parts[2]) return false;
   return verifyApiKeyHash(rawKey, storedHash);
 }
