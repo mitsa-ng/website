@@ -29,7 +29,7 @@ export default function TimelineSection() {
   if (!exp?.length) return null
 
   return (
-    <div className="content-light">
+    <div className="about-section">
       <div className="section-label">{dict.sections.experience}</div>
       <ExperienceList items={exp} />
     </div>
