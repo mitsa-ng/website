@@ -33,6 +33,8 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font: 14px/1.5 var(--font); background: var(--bg); color: var(--fg); -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { font-family: var(--font-heading); }
+:focus-visible, .tag-input-wrap:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sidebar-profile :focus-visible, .sidebar-nav :focus-visible, .sidebar-footer :focus-visible { outline-color: var(--sidebar-accent); }
 
 /* Loading */
 .loading-screen {
@@ -71,12 +73,9 @@ h1, h2, h3 { font-family: var(--font-heading); }
 .login-card .form-group input {
   width: 100%; padding: 10px 14px; border: 1.5px solid var(--border-input);
   border-radius: var(--radius); font-size: 14px; font-family: var(--font);
-  outline: none; transition: border-color var(--transition), box-shadow var(--transition);
+  transition: border-color var(--transition);
 }
-.login-card .form-group input:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(14,107,107,0.12);
-}
+.login-card .form-group input:focus { border-color: var(--accent); }
 
 /* Layout */
 .app-layout { display: flex; flex-direction: column; height: 100vh; }
@@ -347,13 +346,10 @@ tr:hover .drag-handle { opacity: 1; }
 .form-group input, .form-group textarea {
   padding: 10px 12px; border: 1.5px solid var(--border-input);
   border-radius: var(--radius); font-size: 14px;
-  font-family: var(--font); outline: none;
-  transition: border-color var(--transition), box-shadow var(--transition);
+  font-family: var(--font);
+  transition: border-color var(--transition);
 }
-.form-group input:focus, .form-group textarea:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(14,107,107,0.12);
-}
+.form-group input:focus, .form-group textarea:focus { border-color: var(--accent); }
 .form-actions { display: flex; gap: 8px; margin-top: 12px; }
 .form-error { color: var(--danger); font-size: 12px; margin-bottom: 8px; }
 
@@ -539,14 +535,11 @@ tr:hover .drag-handle { opacity: 1; }
 .settings-section .card-form textarea {
   padding: 10px 12px; border: 1.5px solid var(--border-input);
   border-radius: var(--radius); font-size: 14px;
-  font-family: var(--font); outline: none;
-  transition: border-color var(--transition), box-shadow var(--transition);
+  font-family: var(--font);
+  transition: border-color var(--transition);
 }
 .settings-section .card-form input:focus,
-.settings-section .card-form textarea:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(14,107,107,0.12);
-}
+.settings-section .card-form textarea:focus { border-color: var(--accent); }
 .field-hint { font-size: 11px; color: var(--muted); line-height: 1.4; }
 .og-preview, .favicon-preview {
   margin-top: 8px; border-radius: var(--radius-sm);
