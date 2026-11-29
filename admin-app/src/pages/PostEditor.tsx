@@ -105,9 +105,7 @@ export default function PostEditor() {
           </div>
           {fingerprintEnabled && form.fingerprintZh && (
             <div className="form-group">
-              <label style={{ color: 'var(--meta)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                Content Fingerprint
-              </label>
+              <label>Content Fingerprint</label>
               <code style={{ fontSize: 11, fontFamily: 'monospace', color: 'var(--muted)', wordBreak: 'break-all', lineHeight: 1.6 }} title={form.fingerprintZh}>
                 {form.fingerprintZh}
               </code>
@@ -130,9 +128,7 @@ export default function PostEditor() {
           </div>
           {fingerprintEnabled && form.fingerprintEn && (
             <div className="form-group">
-              <label style={{ color: 'var(--meta)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                Content Fingerprint
-              </label>
+              <label>Content Fingerprint</label>
               <code style={{ fontSize: 11, fontFamily: 'monospace', color: 'var(--muted)', wordBreak: 'break-all', lineHeight: 1.6 }} title={form.fingerprintEn}>
                 {form.fingerprintEn}
               </code>
