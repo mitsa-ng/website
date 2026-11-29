@@ -361,7 +361,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius
 .blog-page-body h2{font-size:22px;font-weight:600;font-family:var(--font-display);letter-spacing:-0.02em;margin:var(--space-8) 0 var(--space-3)}
 .blog-page-body blockquote{margin:var(--space-5) 0;padding:var(--space-4) var(--space-5);background:var(--surface);border-radius:var(--radius-md);border-left:4px solid var(--accent);font-size:17px;font-style:italic;color:var(--fg-2);line-height:1.6}
 
-/* ─── Fingerprint Section ─── */
+/* Fingerprint section */
 .fingerprint-section {
   margin-top: var(--space-8);
   padding-top: var(--space-5);
@@ -440,7 +440,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius
   border-color: var(--accent);
 }
 
-/* ─── Verify Page ─── */
+/* Verify page */
 .verify-page {
   min-height: 100dvh;
   background: var(--bg);
