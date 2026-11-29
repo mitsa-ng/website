@@ -115,13 +115,13 @@ const en: I18nDict = {
     { year: '2022', name: 'NN/g UX Management Strategy', issuer: 'Nielsen Norman Group' },
   ],
   sections: { skills: 'Skills', experience: 'Experience', education: 'Education', certifications: 'Certifications' },
-  blog: { readMore: 'Read More' },
+  blog: { readMore: 'Read the post' },
   lists: {
     projects: { loading: 'Loading projects…', error: "Couldn't load projects. Retrying shortly.", empty: 'No projects published yet.' },
     posts: { loading: 'Loading posts…', error: "Couldn't load posts. Retrying shortly.", empty: 'No posts published yet.' },
     services: { loading: 'Loading services…', error: "Couldn't load services. Retrying shortly.", empty: 'No services listed yet.' },
   },
-  services: { contact: 'Contact Us' },
+  services: { contact: 'Ask about this service' },
   contact: {
     form: { name: 'Name', email: 'Email', message: 'Message', send: 'Send Message', sending: 'Sending…' },
     success: 'Thank you! I\'ll respond within 24 hours.',

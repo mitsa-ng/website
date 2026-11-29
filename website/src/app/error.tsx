@@ -9,9 +9,9 @@ export default function Error({
 }) {
   return (
     <div className="status-page">
-      <h1>Oops!</h1>
-      <p>Something went wrong. Please try again.</p>
-      <button className="btn btn-primary" onClick={reset}>Try Again</button>
+      <h1>Something went wrong</h1>
+      <p>This page failed to load.</p>
+      <button className="btn btn-primary" onClick={reset}>Try again</button>
     </div>
   )
 }
