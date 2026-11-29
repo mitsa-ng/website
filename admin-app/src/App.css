@@ -583,3 +583,8 @@ tr:hover .drag-handle { opacity: 1; }
 .analytics-sparkline { width: 100%; height: 28px; color: var(--accent); display: block; margin: 4px 0 6px; }
 .analytics-google-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
 .analytics-select { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border-input); background: var(--surface); color: inherit; font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .btn:active { transform: none; }
+}
