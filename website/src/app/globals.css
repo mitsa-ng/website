@@ -74,7 +74,7 @@ input,textarea,button{font:inherit;color:inherit}
 ::selection{background:var(--accent);color:var(--accent-on)}
 .app-status{position:fixed;top:0;left:0;right:0;height:var(--status-h);padding-top:var(--safe-t);background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding-inline:20px;z-index:100;font-size:13px;font-weight:600;letter-spacing:-0.01em;border-bottom:1px solid var(--border-soft);transition:background var(--motion-base) var(--ease-standard),border-color var(--motion-base) var(--ease-standard)}
 .app-status time{position:absolute;left:50%;transform:translateX(-50%);color:var(--fg);font-weight:700;transition:color var(--motion-base)}
-.app-status .menu-btn{width:36px;height:36px;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0;color:var(--fg);margin-left:auto;transition:opacity .15s;border-radius:8px}
+.app-status .menu-btn{width:44px;height:44px;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0;color:var(--fg);margin-left:auto;transition:opacity .15s;border-radius:8px}
 .app-status .menu-btn:active{opacity:.5}
 .app-status .menu-btn svg{width:20px;height:20px;fill:currentColor}
 .drawer{position:fixed;inset:0 0 0 auto;width:var(--drawer-w);height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;color:var(--fg);background:var(--bg);transform:translateX(100%);transition:transform .4s var(--ease-spring),background var(--motion-base) var(--ease-standard),display .4s allow-discrete,overlay .4s allow-discrete;flex-direction:column;box-shadow:-8px 0 40px rgba(0,0,0,0.12)}
@@ -84,7 +84,7 @@ input,textarea,button{font:inherit;color:inherit}
 .drawer::backdrop{background:var(--overlay,rgba(0,0,0,.4))}
 .drawer-handle{display:flex;align-items:center;justify-content:space-between;padding:var(--space-5);padding-top:calc(var(--safe-t) + var(--space-5))}
 .drawer-handle h3{font-size:19px;font-weight:600;font-family:var(--font-display);letter-spacing:0.228px}
-.drawer-handle button{width:36px;height:36px;border:0;background:var(--surface);border-radius:50%;cursor:pointer;display:grid;place-items:center;color:var(--fg-2);transition:background .15s}
+.drawer-handle button{width:44px;height:44px;border:0;background:var(--surface);border-radius:50%;cursor:pointer;display:grid;place-items:center;color:var(--fg-2);transition:background .15s}
 .drawer-handle button:active{background:var(--border)}
 .drawer-handle button svg{width:18px;height:18px;fill:currentColor}
 .drawer-items{flex:1;padding:0 var(--space-3) var(--space-5)}
@@ -101,9 +101,9 @@ input,textarea,button{font:inherit;color:inherit}
 .toast{position:fixed;bottom:calc(var(--tab-h) + var(--tab-gap) + 20px);left:50%;transform:translateX(-50%) translateY(80px);z-index:190;background:var(--toast-bg);color:var(--toast-fg);padding:14px 24px;border-radius:var(--radius-pill);font-size:14px;font-weight:500;letter-spacing:-0.224px;box-shadow:0 8px 30px rgba(0,0,0,0.18);opacity:0;transition:transform .35s var(--ease-spring),opacity .35s var(--ease-standard);pointer-events:none;white-space:nowrap}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 .park-banner{display:flex;align-items:center;justify-content:center;gap:var(--space-3);flex-wrap:wrap;padding:10px var(--space-5);background:var(--surface);color:var(--fg-2);font-size:13px;letter-spacing:-0.08px;border-bottom:1px solid var(--border-soft)}
-.park-banner-link{color:var(--accent);font-weight:600;white-space:nowrap;text-decoration:none}
+.park-banner-link{display:inline-flex;align-items:center;min-height:44px;margin-block:-12px;color:var(--accent);font-weight:600;white-space:nowrap;text-decoration:none}
 .park-banner-link:hover{text-decoration:underline}
-.park-banner-close{border:0;background:transparent;cursor:pointer;color:var(--muted);display:grid;place-items:center;padding:4px;border-radius:50%}
+.park-banner-close{width:44px;height:44px;margin-block:-12px;border:0;background:transparent;cursor:pointer;color:var(--muted);display:grid;place-items:center;padding:0;border-radius:50%}
 .park-banner-close:hover{background:var(--border-soft);color:var(--fg)}
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .5s var(--ease-standard),transform .5s var(--ease-standard)}
 .reveal.revealed{opacity:1;transform:translateY(0)}
@@ -237,10 +237,10 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius
   [data-theme="dark"] .nav-desktop{background:rgba(0,0,0,0.85);border-color:var(--border)}
   .nav-desktop .brand{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:600;font-size:15px;letter-spacing:-0.224px;color:var(--fg);cursor:default}
   .nav-desktop .nav-links{display:flex;gap:2px}
-  .nav-desktop .nav-links button{padding:8px 16px;border:0;background:transparent;border-radius:7px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;transition:color .15s,background .15s;white-space:nowrap;letter-spacing:-0.12px;min-height:36px;font-family:var(--font-body)}
+  .nav-desktop .nav-links button{padding:8px 16px;border:0;background:transparent;border-radius:7px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;transition:color .15s,background .15s;white-space:nowrap;letter-spacing:-0.12px;min-height:44px;font-family:var(--font-body)}
   .nav-desktop .nav-links button:hover{color:var(--fg);background:var(--border-soft)}
   .nav-desktop .nav-links button.active{color:var(--accent);font-weight:600}
-  .nav-desktop .menu-btn{width:36px;height:36px;border:0;background:transparent;border-radius:7px;cursor:pointer;display:grid;place-items:center;color:var(--fg-2);margin-left:4px;transition:background .15s}
+  .nav-desktop .menu-btn{width:44px;height:44px;border:0;background:transparent;border-radius:7px;cursor:pointer;display:grid;place-items:center;color:var(--fg-2);margin-left:4px;transition:background .15s}
   .nav-desktop .menu-btn:hover{background:var(--border-soft)}
   .nav-desktop .menu-btn svg{width:20px;height:20px;fill:currentColor}
   .page-view{height:100vh}
@@ -352,7 +352,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius
 }
 
 .blog-page-header{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4) var(--space-5);padding-top:calc(var(--safe-t) + var(--space-4));border-bottom:1px solid var(--border-soft);position:sticky;top:0;background:var(--bg);z-index:2}
-.blog-page-header button{width:36px;height:36px;border:0;background:var(--surface);border-radius:50%;cursor:pointer;display:grid;place-items:center;color:var(--fg-2)}
+.blog-page-header button{width:44px;height:44px;border:0;background:var(--surface);border-radius:50%;cursor:pointer;display:grid;place-items:center;color:var(--fg-2)}
 .blog-page-header button:active{background:var(--border)}
 .blog-page-header button svg{width:20px;height:20px;fill:currentColor}
 .blog-page-header span{font-size:15px;font-weight:600;color:var(--fg)}
@@ -409,7 +409,9 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius
   cursor: text;
 }
 .fingerprint-link {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-size: 13px;
   font-weight: 500;
   color: var(--accent);
@@ -430,7 +432,8 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius
   background: none;
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-pill);
-  padding: var(--space-1) var(--space-3);
+  min-height: 44px;
+  padding: 0 var(--space-4);
   cursor: pointer;
   transition: background .15s, border-color .15s;
   white-space: nowrap;
@@ -458,7 +461,8 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  min-height: 44px;
+  padding: 0 var(--space-4);
   border: 0;
   background: var(--surface);
   border-radius: var(--radius-pill);
