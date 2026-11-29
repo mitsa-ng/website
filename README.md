@@ -339,7 +339,7 @@ curl -X POST http://localhost:3000/api/admin/init
 
 **文章編輯器支援**：
 
-- Markdown 語法（react-markdown）
+- Markdown 語法
 - 中英文雙語內容分開編輯
 - 排程發佈（設定未來時間，由 Render Service 自動發佈）
 - 草稿模式
