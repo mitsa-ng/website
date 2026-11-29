@@ -4,6 +4,8 @@ export const dict = {
   'zh-TW': {
     // App
     verifying: '驗證 API 金鑰中...',
+    loadFailed: '無法載入網站設定，請確認伺服器連線。',
+    retry: '重試',
     // Sidebar
     admin: '管理',
     logout: '登出',
@@ -304,6 +306,8 @@ export const dict = {
   en: {
     // App
     verifying: 'Verifying API key...',
+    loadFailed: 'Could not load site settings. Check the server connection.',
+    retry: 'Retry',
     // Sidebar
     admin: 'Admin',
     logout: 'Logout',

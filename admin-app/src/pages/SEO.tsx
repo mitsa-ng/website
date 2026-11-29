@@ -33,25 +33,19 @@ export default function SEO() {
   })
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState<'idle' | 'saved' | 'error'>('idle')
-  const [loaded, setLoaded] = useState(false)
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'failed'>('loading')
 
-  useEffect(() => {
-    apiGetRaw<Partial<SeoForm>>('/api/settings').then(data => {
-      setForm(prev => ({ ...prev, ...data }))
-      setLoaded(true)
-    })
-  }, [])
-
-  useEffect(() => {
-    if (!loaded) return
-    const id = setInterval(async () => {
-      try {
-        const data = await apiGetRaw<Partial<SeoForm>>('/api/settings')
+  const load = () => {
+    setLoadState('loading')
+    apiGetRaw<Partial<SeoForm>>('/api/settings')
+      .then(data => {
         setForm(prev => ({ ...prev, ...data }))
-      } catch {}
-    }, 5000)
-    return () => clearInterval(id)
-  }, [loaded])
+        setLoadState('ready')
+      })
+      .catch(() => setLoadState('failed'))
+  }
+
+  useEffect(load, [])
 
   const handleChange = (key: keyof SeoForm, value: string) => {
     setForm(prev => ({ ...prev, [key]: value }))
@@ -72,6 +66,22 @@ export default function SEO() {
   }
 
   const s = t.seo
+
+  if (loadState !== 'ready') {
+    return (
+      <div className="settings-page">
+        <div className="settings-header">
+          <h1>{s.title}</h1>
+        </div>
+        {loadState === 'loading' ? <p>{t.settings.loading}</p> : (
+          <>
+            <p className="form-error" role="alert">{t.loadFailed}</p>
+            <button className="btn btn-outline" onClick={load}>{t.retry}</button>
+          </>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className="settings-page">
