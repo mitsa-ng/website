@@ -1,7 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { transaction } from '@/db';
 import { generateApiKey } from '@/lib/api-key';
-import { corsResponse } from '@/lib/cors';
 
 function safeEqual(a: string, b: string): boolean {
   const ab = Buffer.from(a);
@@ -21,7 +20,7 @@ export async function POST(req: Request) {
     if (initToken) {
       const provided = req.headers.get('x-admin-init-token');
       if (!provided || !safeEqual(provided, initToken)) {
-        return corsResponse({ error: 'unauthorized' }, { status: 401 });
+        return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
     }
 
@@ -60,16 +59,16 @@ export async function POST(req: Request) {
     });
 
     if (!apiKey) {
-      return corsResponse({ error: 'api key already exists' }, { status: 400 });
+      return Response.json({ error: 'api key already exists' }, { status: 400 });
     }
 
-    const res = corsResponse({ raw: apiKey.raw, label, warning: 'save this key now, it will not be shown again' });
+    const res = Response.json({ raw: apiKey.raw, label, warning: 'save this key now, it will not be shown again' });
     if (!initToken) {
       res.headers.set('X-Setup-Warning', 'ADMIN_INIT_TOKEN not set - init is unguarded');
     }
     return res;
   } catch {
     console.error('Init error');
-    return corsResponse({ error: 'unable to initialize api key' }, { status: 500 });
+    return Response.json({ error: 'unable to initialize api key' }, { status: 500 });
   }
 }

@@ -1,16 +1,15 @@
 import { query } from '@/db';
 import { verifyApiKey, validateApiKeyFormat } from '@/lib/api-key';
-import { corsResponse } from '@/lib/cors';
 
 export async function OPTIONS() {
-  return corsResponse({}, { status: 204 });
+  return Response.json({}, { status: 204 });
 }
 
 export async function POST(req: Request) {
   try {
     const { key } = await req.json();
     if (!key || !validateApiKeyFormat(key)) {
-      return corsResponse({ valid: false }, { status: 401 });
+      return Response.json({ valid: false }, { status: 401 });
     }
 
     // Filter by prefix so scrypt verification only runs against matching rows.
@@ -30,13 +29,13 @@ export async function POST(req: Request) {
           'UPDATE api_keys SET last_used_at = NOW() WHERE id = $1',
           [row.id]
         );
-        return corsResponse({ valid: true, label: row.label });
+        return Response.json({ valid: true, label: row.label });
       }
     }
 
-    return corsResponse({ valid: false }, { status: 401 });
+    return Response.json({ valid: false }, { status: 401 });
   } catch (e) {
     console.error('Verify error:', e);
-    return corsResponse({ error: String(e) }, { status: 500 });
+    return Response.json({ error: String(e) }, { status: 500 });
   }
 }

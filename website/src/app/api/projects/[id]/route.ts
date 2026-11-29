@@ -1,6 +1,5 @@
 import { query } from '@/db';
 import { revalidatePath } from 'next/cache';
-import { corsResponse } from '@/lib/cors';
 import { requireAdmin } from '@/lib/auth';
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -32,9 +31,9 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     [parseInt(id), ...values]
   );
 
-  if (result.length === 0) return corsResponse({ error: 'not found' }, { status: 404 });
+  if (result.length === 0) return Response.json({ error: 'not found' }, { status: 404 });
   revalidatePath('/');
-  return corsResponse(result[0]);
+  return Response.json(result[0]);
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -44,5 +43,5 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const { id } = await params;
   await query('DELETE FROM projects WHERE id = $1', [parseInt(id)]);
   revalidatePath('/');
-  return corsResponse({ ok: true });
+  return Response.json({ ok: true });
 }

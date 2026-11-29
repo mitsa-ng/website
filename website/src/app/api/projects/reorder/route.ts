@@ -1,6 +1,5 @@
 import { query } from '@/db';
 import { revalidatePath } from 'next/cache';
-import { corsResponse } from '@/lib/cors';
 import { requireAdmin } from '@/lib/auth';
 
 export async function PUT(req: Request) {
@@ -18,8 +17,8 @@ export async function PUT(req: Request) {
     }
 
     revalidatePath('/');
-    return corsResponse({ ok: true });
+    return Response.json({ ok: true });
   } catch (e) {
-    return corsResponse({ error: String(e) }, { status: 500 });
+    return Response.json({ error: String(e) }, { status: 500 });
   }
 }

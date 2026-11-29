@@ -1,14 +1,13 @@
 import { query } from '@/db';
-import { corsResponse } from '@/lib/cors';
 import { requireAdmin } from '@/lib/auth';
 import { fetchSettings, invalidateSettingsCache } from '@/lib/settings';
 
 export async function GET() {
   try {
     const settings = await fetchSettings();
-    return corsResponse(settings);
+    return Response.json(settings);
   } catch (e) {
-    return corsResponse({ error: String(e) }, { status: 500 });
+    return Response.json({ error: String(e) }, { status: 500 });
   }
 }
 
@@ -39,8 +38,8 @@ export async function PUT(req: Request) {
     }
     invalidateSettingsCache();
     const settings = await fetchSettings();
-    return corsResponse(settings);
+    return Response.json(settings);
   } catch (e) {
-    return corsResponse({ error: String(e) }, { status: 500 });
+    return Response.json({ error: String(e) }, { status: 500 });
   }
 }

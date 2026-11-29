@@ -1,6 +1,5 @@
 import { query } from '@/db';
 import { requireAdmin } from '@/lib/auth';
-import { corsResponse } from '@/lib/cors';
 import { ensureVisitsTable } from '@/lib/visits-table';
 
 const TIMEZONE = 'Asia/Taipei'
@@ -64,7 +63,7 @@ export async function GET(req: Request) {
       series.push({ date, views: row?.views ?? 0, sessions: row?.sessions ?? 0 })
     }
 
-    return corsResponse({
+    return Response.json({
       timezone: TIMEZONE,
       days,
       series,
@@ -75,6 +74,6 @@ export async function GET(req: Request) {
       total: totalRows[0] ?? { views: 0, sessions: 0 },
     })
   } catch {
-    return corsResponse({ error: 'stats_unavailable' }, { status: 500 })
+    return Response.json({ error: 'stats_unavailable' }, { status: 500 })
   }
 }

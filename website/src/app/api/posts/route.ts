@@ -1,5 +1,4 @@
 import { query } from '@/db';
-import { corsResponse } from '@/lib/cors';
 import { requireAdmin } from '@/lib/auth';
 import { createSigner } from '@/lib/signer';
 
@@ -28,7 +27,7 @@ export async function GET(req: Request) {
   const posts = authorized
     ? await query<any>('SELECT * FROM posts ORDER BY created_at DESC')
     : await query<any>('SELECT * FROM posts WHERE published = true AND draft = false ORDER BY created_at DESC');
-  return corsResponse(posts);
+  return Response.json(posts);
 }
 
 export async function POST(req: Request) {
@@ -39,7 +38,7 @@ export async function POST(req: Request) {
   const { slug, titleZh, titleEn, excerptZh, excerptEn, contentZh, contentEn, draft, published, publishAt } = body;
 
   if (!slug || !titleZh || !titleEn) {
-    return corsResponse({ error: 'missing required fields' }, { status: 400 });
+    return Response.json({ error: 'missing required fields' }, { status: 400 });
   }
 
   let fingerprintZh: string | null = null
@@ -58,5 +57,5 @@ export async function POST(req: Request) {
     [slug, titleZh, titleEn, excerptZh || '', excerptEn || '', contentZh || '', contentEn || '', fingerprintZh, fingerprintEn, draft ?? true, published ?? false, publishAt ? new Date(publishAt) : null]
   );
 
-  return corsResponse(result[0], { status: 201 });
+  return Response.json(result[0], { status: 201 });
 }

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest, NextResponse } from 'next/server'
 
 vi.mock('@/lib/cors', () => ({
-  resolveAllowedOrigin: () => null,
+  resolveAllowedOrigin: (origin: string | null) => origin,
 }))
 vi.mock('@/lib/seo', () => ({
   SITE_ORIGIN: 'https://mitsa.dpdns.org',
@@ -127,6 +127,12 @@ describe('API and static paths bypass locale routing', () => {
   it('allows PATCH in the API preflight (admin edits contacts with PATCH)', () => {
     const res = proxy(req('/api/contact/1', { method: 'OPTIONS' }))
     expect(res.headers.get('access-control-allow-methods')).toContain('PATCH')
+  })
+
+  it.each(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'])('adds the CORS headers to %s API responses', method => {
+    const res = proxy(req('/api/contact/1', { method, headers: { origin: 'https://admin.test' } }))
+    expect(res.headers.get('access-control-allow-origin')).toBe('https://admin.test')
+    expect(res.headers.get('access-control-allow-headers')).toContain('X-Api-Key')
   })
 
   it('does not redirect Next.js assets', () => {

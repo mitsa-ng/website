@@ -1,11 +1,10 @@
-import { corsResponse } from './cors';
 import { query } from '@/db';
 import { verifyApiKey, validateApiKeyFormat } from './api-key';
 
 export async function requireAdmin(req: Request): Promise<Response | null> {
   const key = req.headers.get('X-Api-Key');
   if (!key || !validateApiKeyFormat(key)) {
-    return corsResponse({ error: 'unauthorized' }, { status: 401 });
+    return Response.json({ error: 'unauthorized' }, { status: 401 });
   }
 
   // Filter by the key's prefix so scrypt verification (expensive) only runs
@@ -22,5 +21,5 @@ export async function requireAdmin(req: Request): Promise<Response | null> {
     }
   }
 
-  return corsResponse({ error: 'unauthorized' }, { status: 401 });
+  return Response.json({ error: 'unauthorized' }, { status: 401 });
 }
