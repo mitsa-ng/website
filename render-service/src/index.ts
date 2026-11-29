@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import cron from 'node-cron';
+import nodemailer from 'nodemailer';
 import { db } from './db.js';
 import { posts, contacts } from './schema.js';
 import { eq, and, isNotNull, lte } from 'drizzle-orm';
@@ -55,17 +56,6 @@ async function sendContactNotifications() {
 
     if (!smtpHost || !smtpUser || !smtpPass || !notifyEmail) {
       console.log('SMTP not configured, skipping email notifications');
-      for (const c of unNotified) {
-        await db.update(contacts).set({ notified: true }).where(eq(contacts.id, c.id));
-      }
-      return;
-    }
-
-    let nodemailer: any;
-    try {
-      nodemailer = await import('nodemailer');
-    } catch {
-      console.log('nodemailer not available, skipping email');
       for (const c of unNotified) {
         await db.update(contacts).set({ notified: true }).where(eq(contacts.id, c.id));
       }
