@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useApp } from '../AppContext'
 
-export default function Drawer({ onNavigate }: { onNavigate?: (key: string) => void }) {
+export default function Drawer() {
   const router = useRouter()
   const { drawerOpen, setDrawerOpen, locale, setLocale, theme, toggleTheme, dict, setNavigating } = useApp()
 

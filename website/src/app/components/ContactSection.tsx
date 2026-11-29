@@ -43,10 +43,10 @@ export default function ContactSection() {
         showToast(dict.contact.success)
         setName(''); setEmail(''); setMessage('')
       } else {
-        showToast(dict.contact.error, 'error')
+        showToast(dict.contact.error)
       }
     } catch {
-      showToast(dict.contact.error, 'error')
+      showToast(dict.contact.error)
     } finally {
       setSending(false)
     }

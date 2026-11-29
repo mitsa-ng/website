@@ -1,10 +1,9 @@
 'use client'
 
-import { createContext, useContext, useState, useEffect, useCallback, type ReactNode, useRef } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react'
 import { loadLocale, type Locale, type I18nDict } from '@/lib/i18n'
 
 export type PageSection = 'about' | 'portfolio' | 'blog' | 'services' | 'resume' | 'contact'
-export type ToastType = 'success' | 'error' | 'info'
 
 function getLocaleFromHtml(): Locale {
   if (typeof window === 'undefined') return 'en'
@@ -19,7 +18,7 @@ interface AppState {
   theme: 'light' | 'dark'
   activePage: PageSection
   drawerOpen: boolean
-  toast: { message: string; type: ToastType } | null
+  toast: string | null
   navigating: boolean
 }
 
@@ -28,7 +27,7 @@ interface AppContextType extends AppState {
   toggleTheme: () => void
   setActivePage: (p: PageSection) => void
   setDrawerOpen: (o: boolean) => void
-  showToast: (message: string, type?: ToastType) => void
+  showToast: (message: string) => void
   setNavigating: (v: boolean) => void
 }
 
@@ -41,9 +40,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [mounted, setMounted] = useState(false)
   const [activePage, setActivePage] = useState<PageSection>('about')
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const [toast, setToast] = useState<{ message: string; type: ToastType } | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
   const [navigating, setNavigating] = useState(false)
-  const drawerNavigationRef = useRef<(key: string) => void | undefined>(undefined)
 
   useEffect(() => {
     const l = getLocaleFromHtml()
@@ -77,13 +75,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setTheme(t => t === 'light' ? 'dark' : 'light')
   }, [])
 
-  const showToast = useCallback((message: string, type: ToastType = 'info') => {
-    setToast({ message, type })
+  const showToast = useCallback((message: string) => {
+    setToast(message)
     setTimeout(() => setToast(null), 3000)
-  }, [])
-
-  const setDrawerNavigation = useCallback((onNavigate?: (key: string) => void) => {
-    drawerNavigationRef.current = onNavigate
   }, [])
 
   return (
