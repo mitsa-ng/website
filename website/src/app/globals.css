@@ -77,11 +77,11 @@ input,textarea,button{font:inherit;color:inherit}
 .app-status .menu-btn{width:36px;height:36px;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0;color:var(--fg);margin-left:auto;transition:opacity .15s;border-radius:8px}
 .app-status .menu-btn:active{opacity:.5}
 .app-status .menu-btn svg{width:20px;height:20px;fill:currentColor}
-.drawer-overlay{position:fixed;inset:0;z-index:150;background:var(--overlay);opacity:0;pointer-events:none;transition:opacity .3s var(--ease-standard)}
-.drawer-overlay.open{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;height:100%;width:var(--drawer-w);z-index:160;background:var(--bg);transform:translateX(100%);transition:transform .4s var(--ease-spring),background var(--motion-base) var(--ease-standard);display:flex;flex-direction:column;box-shadow:-8px 0 40px rgba(0,0,0,0.12)}
+.drawer{position:fixed;inset:0 0 0 auto;width:var(--drawer-w);height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;color:var(--fg);background:var(--bg);transform:translateX(100%);transition:transform .4s var(--ease-spring),background var(--motion-base) var(--ease-standard),display .4s allow-discrete,overlay .4s allow-discrete;flex-direction:column;box-shadow:-8px 0 40px rgba(0,0,0,0.12)}
 [data-theme="dark"] .drawer{box-shadow:-8px 0 48px rgba(0,0,0,0.55)}
-.drawer.open{transform:translateX(0)}
+.drawer[open]{display:flex;transform:translateX(0)}
+@starting-style{.drawer[open]{transform:translateX(100%)}}
+.drawer::backdrop{background:var(--overlay,rgba(0,0,0,.4))}
 .drawer-handle{display:flex;align-items:center;justify-content:space-between;padding:var(--space-5);padding-top:calc(var(--safe-t) + var(--space-5))}
 .drawer-handle h3{font-size:19px;font-weight:600;font-family:var(--font-display);letter-spacing:0.228px}
 .drawer-handle button{width:36px;height:36px;border:0;background:var(--surface);border-radius:50%;cursor:pointer;display:grid;place-items:center;color:var(--fg-2);transition:background .15s}

@@ -24,7 +24,7 @@ function PageView({ page }: { page: PageSection }) {
   const { activePage } = useApp()
 
   return (
-    <div className={`page${activePage === page ? ' active' : ''}`}>
+    <div className={`page${activePage === page ? ' active' : ''}`} inert={activePage !== page}>
       {page === 'about' && (
         <>
           <HeroSection />
