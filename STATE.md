@@ -1,8 +1,11 @@
 # Loop State — My Project
 
-Last run: 2026-08-10 (L2 admin key rotation production rollout)
+Last run: 2026-11-30 (L2 audit fix run: ponytail + antislop)
 
 ## High Priority (loop is acting or waiting on human)
+
+- **Audit fix run 2026-11-30, awaiting review**: five stacked PRs. `fix/audit-batch-1` targets `main`. `fix/audit-web-api`, `fix/audit-web-ui`, `fix/audit-admin`, and `fix/audit-render` target `fix/audit-batch-1` and touch disjoint files. Test evidence on the merged tree: website `pnpm test` 124 passed / 2 skipped, `tsc` 18 errors (all pre-existing in `src/proxy.test.ts`), `pnpm build` ok. admin-app `pnpm test` 45 passed, `pnpm lint` 0, `vite build` ok. render-service `pnpm build` ok. Two independent verifier sub-agents returned PASS on all branches.
+- **Waiting on owner**: A1 (hero stats numbers), A2/P8 (resume and employer content), A3/A30 (design direction). `.env.local` is tracked in git since 2026-06-23 and was not touched (repo rule); rotate any secret in it, then `git rm --cached .env.local`.
 
 - **Admin key rotation shipped**: merged to `main` as `c0dcc4b`, pushed to `origin/main`, and deployed to the current READY Vercel production alias at `https://mitsa-ng.vercel.app`.
 - **Production recovery is ready**: a high-entropy sensitive `ADMIN_INIT_TOKEN` is stored in Vercel Production and macOS Keychain under `Personal Web Admin Recovery Token`. The production API key was atomically rotated and the new key verified successfully; no secret value was logged or persisted in the repository.
