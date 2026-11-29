@@ -5,25 +5,21 @@ import { useAboutContent } from '@/lib/about'
 import Reveal from './Reveal'
 
 export default function StatsSection() {
-  const { dict, locale } = useApp()
-  const about = useAboutContent()
-  const stats = about?.stats ?? null
+  const { locale } = useApp()
+  const stats = useAboutContent()?.stats
+  if (!stats?.length) return null
 
   return (
     <div className="content-light">
       <div className="stats-row">
-        {(stats || Object.entries(dict.stats as Record<string, { num: string; label: string }>)).map((item, i) => {
-          const num = stats ? (item as { id: string; num: string; labelZh: string; labelEn: string }).num : (item as [string, { num: string; label: string }])[1].num
-          const label = stats ? (locale === 'zh-TW' ? (item as { id: string; num: string; labelZh: string; labelEn: string }).labelZh : (item as { id: string; num: string; labelZh: string; labelEn: string }).labelEn) : (item as [string, { num: string; label: string }])[1].label
-          return (
-            <Reveal key={i} delay={i + 1}>
-              <div className="stat-card">
-                <div className="num">{num}</div>
-                <div className="label">{label}</div>
-              </div>
-            </Reveal>
-          )
-        })}
+        {stats.map((s, i) => (
+          <Reveal key={i} delay={i + 1}>
+            <div className="stat-card">
+              <div className="num">{s.num}</div>
+              <div className="label">{locale === 'zh-TW' ? s.labelZh : s.labelEn}</div>
+            </div>
+          </Reveal>
+        ))}
       </div>
     </div>
   )

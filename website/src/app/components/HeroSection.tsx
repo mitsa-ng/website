@@ -6,8 +6,12 @@ import { useImageLoaded } from '@/lib/useImageLoaded'
 import Reveal from './Reveal'
 
 export default function HeroSection() {
-  const { dict, locale } = useApp()
+  const { locale } = useApp()
   const a = useAboutContent()
+  const zh = locale === 'zh-TW'
+  const name = zh ? a?.nameZh : a?.nameEn
+  const subtitle = zh ? a?.subtitleZh : a?.subtitleEn
+  const bio = zh ? a?.bioZh : a?.bioEn
   const avatarLoaded = useImageLoaded(a?.avatarUrl)
   const bgLoaded = useImageLoaded(a?.heroBgImage)
 
@@ -34,15 +38,21 @@ export default function HeroSection() {
           style={a?.avatarUrl && avatarLoaded ? { backgroundImage: `url(${a.avatarUrl})` } : undefined}
         />
       </Reveal>
-      <Reveal delay={1}>
-        <h1>{a ? (locale === 'zh-TW' ? a.nameZh : a.nameEn) : dict.hero.name}</h1>
-      </Reveal>
-      <Reveal delay={2}>
-        <p className="subtitle">{a ? (locale === 'zh-TW' ? a.subtitleZh : a.subtitleEn) : dict.hero.subtitle}</p>
-      </Reveal>
-      <Reveal delay={3}>
-        <p className="bio">{a ? (locale === 'zh-TW' ? a.bioZh : a.bioEn) : dict.hero.bio}</p>
-      </Reveal>
+      {name && (
+        <Reveal delay={1}>
+          <h1>{name}</h1>
+        </Reveal>
+      )}
+      {subtitle && (
+        <Reveal delay={2}>
+          <p className="subtitle">{subtitle}</p>
+        </Reveal>
+      )}
+      {bio && (
+        <Reveal delay={3}>
+          <p className="bio">{bio}</p>
+        </Reveal>
+      )}
     </div>
   )
 }

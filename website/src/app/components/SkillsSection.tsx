@@ -7,14 +7,15 @@ import Reveal from './Reveal'
 export default function SkillsSection() {
   const { dict, locale } = useApp()
   const about = useAboutContent()
-  const skills = about ? (locale === 'zh-TW' ? about.skillsZh : about.skillsEn) : null
+  const skills = locale === 'zh-TW' ? about?.skillsZh : about?.skillsEn
+  if (!skills?.length) return null
 
   return (
     <div className="content-white">
       <div className="section-label">{dict.sections.skills}</div>
       <Reveal>
         <div className="skill-grid">
-          {(skills || (dict.skills as string[])).map((s: string) => (
+          {skills.map(s => (
             <span key={s} className="pill">{s}</span>
           ))}
         </div>
