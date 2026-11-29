@@ -2,20 +2,12 @@ import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 
 const PREFIX = 'pw';
 
-// scrypt parameters — N=2^15 (cost), r=8 (block size), p=1 (parallelism).
-// These are the values recommended by the OWASP password storage cheat
-// sheet for interactive logins, and run in ~50-100ms on modern hardware,
-// which is acceptable for an admin key check that happens once per request.
-// maxmem must exceed 128 * N * r bytes (= 32 MiB here); 64 MiB gives headroom.
+// maxmem must exceed 128 * N * r bytes (32 MiB here).
 const SCRYPT_KEYLEN = 64;
 const SCRYPT_PARAMS = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 
-/**
- * Embedded checksum in the raw key (visible to the user). This is NOT a
- * security feature — it only lets humans detect a typo'd key before it
- * reaches the DB. Kept from the original implementation for backward
- * compatibility of the raw-key format.
- */
+// Catches typos in a pasted key; not a security feature.
+// Every issued key embeds it, so changing it invalidates them.
 function customChecksum(input: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < input.length; i++) {
@@ -38,16 +30,10 @@ export function hashApiKey(raw: string): string {
   return `scrypt$${N}$${r}$${p}$${salt.toString('hex')}$${hash.toString('hex')}`;
 }
 
-/**
- * Verify a raw key against a stored hash. Supports the current `scrypt$`
- * format. Any other format (including legacy customHash strings) is
- * treated as invalid — legacy keys are automatically rejected and must
- * be regenerated. Comparison is constant-time.
- */
+// Only the scrypt$ format verifies, in constant time. Keys stored with the
+// legacy hash fail and must be regenerated.
 export function verifyApiKeyHash(raw: string, stored: string): boolean {
-  // Wrap the whole parse + scrypt in a try/catch so a malformed/corrupted
-  // stored hash (e.g. from a tampered DB row) is rejected as invalid rather
-  // than surfacing as an uncaught 500 on the requireAdmin path.
+  // A corrupt stored hash returns false instead of a 500.
   try {
     if (typeof stored !== 'string') return false;
     const parts = stored.split('$');

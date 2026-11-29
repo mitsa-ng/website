@@ -11,11 +11,8 @@ function safeEqual(a: string, b: string): boolean {
 
 export async function POST(req: Request) {
   try {
-    // Guard the init endpoint with an optional one-time deployment token.
-    // When ADMIN_INIT_TOKEN is set, only requests carrying a matching
-    // X-Admin-Init-Token header can mint a new admin key. This prevents the
-    // first random visitor on a fresh deploy from owning the admin key.
-    // When unset (e.g. local dev), init stays open but the response warns.
+    // ADMIN_INIT_TOKEN stops a stranger from minting the first key on a fresh
+    // deploy. Unset (local dev), init stays open and the response warns.
     const initToken = process.env.ADMIN_INIT_TOKEN;
     if (initToken) {
       const provided = req.headers.get('x-admin-init-token');
@@ -31,7 +28,7 @@ export async function POST(req: Request) {
       if (body.label) label = body.label;
       if (body.force) force = true;
     } catch {
-      // no body — use defaults
+      // No body: keep the defaults.
     }
 
     const apiKey = await transaction(async query => {
