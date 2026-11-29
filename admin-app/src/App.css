@@ -45,33 +45,16 @@ body { font: 14px/1.5 var(--font); background: var(--bg); color: var(--fg); -web
 .login-screen {
   display: flex; align-items: center; justify-content: center;
   min-height: 100vh;
-  background: linear-gradient(145deg, #0a0a1a 0%, #1a1a3e 40%, #16213e 100%);
-  position: relative; overflow: hidden;
-}
-.login-screen::before {
-  content: ''; position: absolute; width: 600px; height: 600px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(0,113,227,0.15) 0%, transparent 70%);
-  top: -200px; right: -200px;
-  pointer-events: none;
-}
-.login-screen::after {
-  content: ''; position: absolute; width: 500px; height: 500px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(52,199,89,0.1) 0%, transparent 70%);
-  bottom: -200px; left: -200px;
-  pointer-events: none;
+  background: var(--sidebar);
 }
 .login-card {
   background: rgba(255,255,255,0.98); border-radius: 20px; padding: 44px 40px 36px;
   width: 400px; max-width: 90vw;
   box-shadow: 0 24px 80px rgba(0,0,0,0.3);
-  position: relative; z-index: 1;
-  backdrop-filter: blur(20px);
 }
 .login-brand {
   width: 52px; height: 52px; border-radius: 14px;
-  background: linear-gradient(135deg, var(--accent), #0056b3);
+  background: var(--accent);
   display: grid; place-items: center;
   color: #fff; font-size: 26px; font-weight: 700;
   margin: 0 auto 18px;
@@ -245,7 +228,7 @@ body { font: 14px/1.5 var(--font); background: var(--bg); color: var(--fg); -web
 .btn-outline-danger:hover { background: var(--danger); color: #fff; }
 .brand-icon {
   width: 30px; height: 30px; border-radius: 8px;
-  background: linear-gradient(135deg, var(--accent), #0056b3);
+  background: var(--accent);
   display: grid; place-items: center; color: #fff;
   font-size: 14px; font-weight: 700;
   flex-shrink: 0;
