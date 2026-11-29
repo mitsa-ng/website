@@ -12,11 +12,7 @@ const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token'
 const GOOGLE_SCOPES = 'https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/webmasters.readonly'
 const LOOPBACK_PORT = 18497
 
-process.env.DIST_ELECTRON = path.join(__dirname)
-process.env.DIST = path.join(process.env.DIST_ELECTRON, '../dist')
-process.env.VITE_PUBLIC = process.env.VITE_DEV_SERVER_URL
-  ? path.join(process.env.DIST_ELECTRON, '../public')
-  : process.env.DIST
+const DIST = path.join(__dirname, '../dist')
 
 let win: BrowserWindow | null
 
@@ -159,7 +155,7 @@ function createWindow() {
     win.loadURL(process.env.VITE_DEV_SERVER_URL)
     win.webContents.openDevTools()
   } else {
-    win.loadFile(path.join(process.env.DIST!, 'index.html'))
+    win.loadFile(path.join(DIST, 'index.html'))
   }
 
   win.on('closed', () => { win = null })
