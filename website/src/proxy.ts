@@ -15,7 +15,7 @@ const LEGACY_HOSTS = new Set(['mitsa-ng.vercel.app', 'www.mitsa.dpdns.org'])
 const LEGACY_REDIRECT_STATUS = 308
 
 const ALLOW_HEADERS = 'Content-Type, X-Api-Key, X-Admin-Init-Token'
-const ALLOW_METHODS = 'GET, POST, PUT, DELETE, OPTIONS'
+const ALLOW_METHODS = 'GET, POST, PUT, PATCH, DELETE, OPTIONS'
 
 function cors(res: NextResponse, request: NextRequest) {
   const origin = request.headers.get('origin')
