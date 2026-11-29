@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
 import { useApp } from '../AppContext'
 import { usePoll } from '@/lib/usePoll'
+import { useImageLoaded } from '@/lib/useImageLoaded'
 import Reveal from './Reveal'
 
 interface Project {
@@ -17,18 +17,7 @@ interface Project {
 }
 
 function ProjectThumb({ url }: { url: string | null | undefined }) {
-  const [loaded, setLoaded] = useState(false)
-  const ref = useRef<HTMLImageElement | null>(null)
-
-  useEffect(() => {
-    if (!url) { setLoaded(true); return }
-    const img = new Image()
-    ref.current = img
-    img.onload = () => setLoaded(true)
-    img.src = url
-    if (img.complete) setLoaded(true)
-    return () => { img.onload = null }
-  }, [url])
+  const loaded = useImageLoaded(url)
 
   return (
     <div

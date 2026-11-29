@@ -1,38 +1,19 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { useApp } from '../AppContext'
 import { getAboutContent } from '@/lib/about'
 import type { AboutContent } from '@/lib/about'
+import { useImageLoaded } from '@/lib/useImageLoaded'
 import Reveal from './Reveal'
 
 export default function HeroSection() {
   const { dict, locale } = useApp()
   const [about, setAbout] = useState<AboutContent | null>(null)
-  const [avatarLoaded, setAvatarLoaded] = useState(false)
-  const [bgLoaded, setBgLoaded] = useState(false)
-  const imgRef = useRef<HTMLImageElement | null>(null)
   useEffect(() => { getAboutContent().then(setAbout) }, [])
   const a = about
-
-  useEffect(() => {
-    if (!a?.avatarUrl) { setAvatarLoaded(true); return }
-    const img = new Image()
-    imgRef.current = img
-    img.onload = () => setAvatarLoaded(true)
-    img.src = a.avatarUrl
-    if (img.complete) setAvatarLoaded(true)
-    return () => { img.onload = null }
-  }, [a?.avatarUrl])
-
-  useEffect(() => {
-    if (!a?.heroBgImage) { setBgLoaded(true); return }
-    const img = new Image()
-    img.onload = () => setBgLoaded(true)
-    img.src = a.heroBgImage
-    if (img.complete) setBgLoaded(true)
-    return () => { img.onload = null }
-  }, [a?.heroBgImage])
+  const avatarLoaded = useImageLoaded(a?.avatarUrl)
+  const bgLoaded = useImageLoaded(a?.heroBgImage)
 
   const bgStyle: React.CSSProperties | undefined =
     a?.heroBgImage || a?.heroBgColor
