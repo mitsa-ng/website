@@ -7,12 +7,11 @@ import * as api from '../lib/api'
 
 vi.mock('../lib/api', () => ({
   addProfile: vi.fn(() => ({ id: 'profile-1' })),
-  getConfig: vi.fn(() => Promise.resolve(null)),
   getProfiles: vi.fn(() => []),
+  getServerUrl: vi.fn(() => Promise.resolve('')),
   rotateAdminApiKey: vi.fn(),
   setActiveProfileId: vi.fn(),
   setApiKey: vi.fn(() => Promise.resolve()),
-  setConfig: vi.fn(),
   setServerUrl: vi.fn(() => Promise.resolve()),
   verifyApiKey: vi.fn(),
   verifyRotatedApiKey: vi.fn(),
@@ -68,11 +67,7 @@ describe('Login rotation recovery', () => {
     expect(getComputedStyle(setupEntry).minHeight).toBe('44px')
 
     cleanup()
-    vi.mocked(api.getConfig).mockResolvedValueOnce({
-      serverUrl: 'https://admin.example',
-      apiSecret: 'pw_existing_checksum',
-      configuredAt: 1,
-    })
+    vi.mocked(api.getServerUrl).mockResolvedValueOnce('https://admin.example')
     render(<LocaleProvider><Login onLogin={vi.fn()} /></LocaleProvider>)
     const loginEntry = await screen.findByRole('button', { name: 'First time? Initialize admin key' })
     expect(getComputedStyle(loginEntry).minHeight).toBe('44px')

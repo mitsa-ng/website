@@ -1,5 +1,3 @@
-const DEFAULT_SERVER = ''
-const CONFIG_KEY = 'admin_config'
 const PROFILES_KEY = 'admin_profiles'
 const ACTIVE_PROFILE_KEY = 'active_profile_id'
 
@@ -62,7 +60,6 @@ export function switchProfile(id: string): void {
 export function clearCredentials(): void {
   localStorage.removeItem('api_key')
   localStorage.removeItem('server_url')
-  localStorage.removeItem(CONFIG_KEY)
   localStorage.removeItem(ACTIVE_PROFILE_KEY)
 }
 
@@ -119,21 +116,6 @@ async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
   return transformKeys(data) as T
 }
 
-interface AdminConfig {
-  serverUrl: string
-  apiSecret: string
-  configuredAt: number
-}
-
-export async function getConfig(): Promise<AdminConfig | null> {
-  const stored = localStorage.getItem(CONFIG_KEY)
-  return stored ? JSON.parse(stored) : null
-}
-
-export async function setConfig(config: AdminConfig): Promise<void> {
-  localStorage.setItem(CONFIG_KEY, JSON.stringify(config))
-}
-
 export async function getApiKey(): Promise<string | null> {
   return localStorage.getItem('api_key')
 }
@@ -143,10 +125,7 @@ export async function setApiKey(key: string): Promise<void> {
 }
 
 export async function getServerUrl(): Promise<string> {
-  const explicit = localStorage.getItem('server_url')
-  if (explicit) return explicit
-  const config = await getConfig()
-  return config?.serverUrl || DEFAULT_SERVER
+  return localStorage.getItem('server_url') ?? ''
 }
 
 export async function setServerUrl(url: string): Promise<void> {
