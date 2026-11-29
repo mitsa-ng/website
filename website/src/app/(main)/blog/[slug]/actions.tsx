@@ -76,7 +76,7 @@ export default function BlogActions({
         {copied ? 'Copied!' : 'Copy raw content for verification'}
       </button>
       <a className="fingerprint-link" href={`/verify/${slug}`}>
-        Verify authenticity →
+        Check the fingerprint →
       </a>
     </div>
   )
