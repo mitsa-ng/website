@@ -41,9 +41,9 @@ export default function PortfolioSection() {
         <span className="count">{(projects || []).length}</span>
       </div>
       <div className="project-grid">
-        {(projects || []).map((p, i) => (
-          <Reveal key={p.id} delay={i % 3}>
-            <div className={`project-card${p.link ? ' clickable' : ''}`} onClick={() => p.link && window.open(p.link, '_blank', 'noopener')}>
+        {(projects || []).map((p, i) => {
+          const card = (
+            <>
               <ProjectThumb url={p.imageUrl} />
               <div className="body">
                 <h3>{p[titleKey]}</h3>
@@ -54,9 +54,16 @@ export default function PortfolioSection() {
                   ))}
                 </div>
               </div>
-            </div>
-          </Reveal>
-        ))}
+            </>
+          )
+          return (
+            <Reveal key={p.id} delay={i % 3}>
+              {p.link
+                ? <a className="project-card clickable" href={p.link} target="_blank" rel="noopener">{card}</a>
+                : <div className="project-card">{card}</div>}
+            </Reveal>
+          )
+        })}
       </div>
     </>
   )
