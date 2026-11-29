@@ -19,23 +19,16 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   return Response.json({ ok: true });
 }
 
-const CONTACT_COLUMNS: Record<string, string> = {
-  name: 'name',
-  email: 'email',
-  message: 'message',
-};
+const CONTACT_COLUMNS = ['name', 'email', 'message'];
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const authError = await requireAdmin(req);
   if (authError) return authError;
   const { id } = await params;
   const body = await req.json();
-  const entries = Object.entries(CONTACT_COLUMNS)
-    .filter(([k]) => body[k] !== undefined)
-    .map(([k, col], i) => ({ col, val: body[k], idx: i + 2 }));
-  if (entries.length === 0) return Response.json({ ok: true });
-  const sets = entries.map(e => `${e.col} = $${e.idx}`).join(', ');
-  const values = entries.map(e => e.val);
-  await query(`UPDATE contacts SET ${sets} WHERE id = $1`, [Number(id), ...values]);
+  const columns = CONTACT_COLUMNS.filter(col => body[col] !== undefined);
+  if (columns.length === 0) return Response.json({ ok: true });
+  const sets = columns.map((col, i) => `${col} = $${i + 2}`).join(', ');
+  await query(`UPDATE contacts SET ${sets} WHERE id = $1`, [Number(id), ...columns.map(col => body[col])]);
   return Response.json({ ok: true });
 }
