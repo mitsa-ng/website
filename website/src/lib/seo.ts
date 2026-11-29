@@ -1,3 +1,5 @@
+import type { Metadata } from 'next'
+
 export const SITE_ORIGIN = (process.env.NEXT_PUBLIC_SITE_URL || 'https://mitsa.dpdns.org').replace(/\/+$/, '')
 
 export function canonicalUrl(path: string): string {
@@ -52,4 +54,9 @@ export function articleJsonLd({
       name: authorName || 'Nati',
     },
   }
+}
+
+export function localizedMetadata(locale: string | null, zh: [string, string], en: [string, string]): Metadata {
+  const [title, description] = locale === 'zh-TW' ? zh : en
+  return { title, description, openGraph: { title: `${title} | Nati's Web`, description } }
 }

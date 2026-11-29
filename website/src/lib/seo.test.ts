@@ -53,3 +53,18 @@ describe('robots()', () => {
     expect(robots().sitemap).toBe('https://mitsa.dpdns.org/sitemap.xml')
   })
 })
+
+describe('localizedMetadata', () => {
+  it('picks the zh-TW pair for zh-TW and the English pair otherwise', async () => {
+    const { localizedMetadata } = await freshSeo()
+    const zh: [string, string] = ['關於', '中文描述']
+    const en: [string, string] = ['About', 'English description']
+    expect(localizedMetadata('zh-TW', zh, en)).toEqual({
+      title: '關於',
+      description: '中文描述',
+      openGraph: { title: "關於 | Nati's Web", description: '中文描述' },
+    })
+    expect(localizedMetadata(null, zh, en).title).toBe('About')
+    expect(localizedMetadata('en', zh, en).openGraph).toEqual({ title: "About | Nati's Web", description: 'English description' })
+  })
+})
