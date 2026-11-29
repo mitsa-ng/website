@@ -15,7 +15,7 @@ export default function HeroSection() {
   const avatarLoaded = useImageLoaded(a?.avatarUrl)
   const bgLoaded = useImageLoaded(a?.heroBgImage)
 
-  const base = a?.heroBgColor || '#000'
+  const base = a?.heroBgColor || '#121614'
   // A 75% veil of the hero color keeps text at 4.5:1 even over the photo's
   // brightest pixel, assuming the admin's text/background pair contrasts.
   const scrim = `color-mix(in srgb, ${base} 75%, transparent)`

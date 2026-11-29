@@ -121,8 +121,7 @@ export default function VerifyPage() {
               value={`${baseUrl}/verify/${post.slug}`}
               size={160}
               level="M"
-              fgColor="#0071e3"
-              bgColor="transparent"
+              fgColor="#0E6B6B"
               marginSize={2}
               imageSettings={avatarUrl ? {
                 src: avatarUrl,
