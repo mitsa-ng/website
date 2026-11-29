@@ -1,19 +1,7 @@
-import express from 'express';
-import cors from 'cors';
 import nodemailer from 'nodemailer';
 import { db } from './db.js';
 import { posts, contacts } from './schema.js';
 import { eq, and, isNotNull, lte } from 'drizzle-orm';
-
-const app = express();
-const PORT = process.env.PORT || 3001;
-
-app.use(cors());
-app.use(express.json());
-
-app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', uptime: process.uptime() });
-});
 
 async function publishScheduledPosts() {
   try {
@@ -95,8 +83,4 @@ async function sendContactNotifications() {
 
 setInterval(publishScheduledPosts, 60_000);
 setInterval(sendContactNotifications, 300_000);
-
-app.listen(PORT, () => {
-  console.log(`Render service running on port ${PORT}`);
-  console.log('Crons: publish every minute, email every 5 minutes');
-});
+console.log('Render worker started: publish every minute, email every 5 minutes');
