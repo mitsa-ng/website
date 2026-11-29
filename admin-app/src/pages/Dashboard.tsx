@@ -92,7 +92,7 @@ export default function Dashboard() {
       <div className="stats-grid">
         {cards.map(c => (
           <div key={c.label} className="stat-card-admin" style={{ borderTop: `3px solid ${c.color}` }}>
-            <div className="stat-value">{c.value ?? '—'}</div>
+            <div className="stat-value">{c.value ?? '-'}</div>
             {c.sparkline && traffic && <Sparkline points={traffic.series.map(p => p.views)} />}
             <div className="stat-label">{c.label}</div>
           </div>

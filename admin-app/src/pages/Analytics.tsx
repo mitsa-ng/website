@@ -118,11 +118,11 @@ function GoogleSection({ days }: { days: number }) {
             <h3>{tg.ga4Trend}</h3>
             {state.ga4Trend && state.ga4Trend.length > 0
               ? <TrendChart series={state.ga4Trend.map(p => ({ date: p.date, views: p.sessions, sessions: p.sessions }))} />
-              : <div className="analytics-empty-row">—</div>}
+              : <div className="analytics-empty-row">-</div>}
           </div>
           <div className="analytics-card">
             <h3>{tg.ga4TopPages}</h3>
-            <BarList items={state.ga4Pages || []} empty="—" />
+            <BarList items={state.ga4Pages || []} empty="-" />
           </div>
         </>
       )}
@@ -142,9 +142,9 @@ function GoogleSection({ days }: { days: number }) {
               </div>
             </div>
             <h3>{tg.topQueries}</h3>
-            <BarList items={state.gsc.topQueries.map(q => ({ label: q.label, views: q.clicks }))} empty="—" />
+            <BarList items={state.gsc.topQueries.map(q => ({ label: q.label, views: q.clicks }))} empty="-" />
           </>
-        ) : <div className="analytics-empty-row">—</div>}
+        ) : <div className="analytics-empty-row">-</div>}
       </div>
     </>
   )
@@ -206,7 +206,7 @@ function TrendChart({ series }: { series: Stats['series'] }) {
               rx={Math.min(3, bw * 0.35)}
               className="analytics-bar"
             >
-              <title>{`${p.date} — ${p.views} / ${p.sessions}`}</title>
+              <title>{`${p.date}: ${p.views} / ${p.sessions}`}</title>
             </rect>
             {series.length <= 28 && (
               <text x={pad + i * bw + bw / 2} y={H - 6} textAnchor="middle" className="analytics-tick">
