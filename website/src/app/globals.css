@@ -103,7 +103,7 @@ input,textarea,button{font:inherit;color:inherit}
 .drawer-item .toggle.on::after{transform:translateX(18px)}
 .drawer-item .lang-badge{font-size:12px;font-weight:600;background:var(--surface-2);padding:3px 10px;border-radius:999px;color:var(--muted)}
 .drawer-divider{height:1px;background:var(--border-soft);margin:var(--space-2) var(--space-3)}
-.toast{position:fixed;bottom:calc(var(--tab-h) + var(--safe-b) + 16px);left:50%;transform:translateX(-50%) translateY(80px);z-index:190;background:var(--toast-bg);color:var(--toast-fg);padding:14px 24px;border-radius:var(--radius-pill);font-size:14px;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,0.18);opacity:0;transition:transform .35s var(--ease-spring),opacity .35s var(--ease-standard);pointer-events:none;white-space:nowrap}
+.toast{position:fixed;bottom:calc(var(--tab-h) + var(--safe-b) + 16px);left:50%;transform:translateX(-50%) translateY(80px);z-index:190;background:var(--toast-bg);color:var(--toast-fg);padding:14px 24px;border-radius:var(--radius-md);font-size:14px;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,0.18);opacity:0;transition:transform .35s var(--ease-spring),opacity .35s var(--ease-standard);pointer-events:none;white-space:nowrap}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 .park-banner{display:flex;align-items:center;justify-content:center;gap:var(--space-3);flex-wrap:wrap;padding:10px var(--space-5);background:var(--surface-2);color:var(--fg-2);font-size:13px;border-bottom:1px solid var(--border-soft)}
 .park-banner-link{display:inline-flex;align-items:center;min-height:44px;margin-block:-12px;color:var(--accent);font-weight:600;white-space:nowrap;text-decoration:none}
@@ -129,7 +129,7 @@ body>.page{position:relative;flex:1;min-height:0}
 .section-label{font-size:13px;font-weight:600;letter-spacing:0.04em;color:var(--muted);margin-bottom:var(--space-3);text-transform:uppercase}
 .card{border-radius:var(--radius-lg);padding:var(--space-5);margin-bottom:var(--space-4);transition:background var(--motion-base),border-color var(--motion-base),box-shadow var(--motion-base)}
 .pill{display:inline-flex;align-items:center;padding:4px 14px;border-radius:var(--radius-pill);font-size:14px;font-weight:500;background:var(--surface-2);color:var(--fg-2);transition:background var(--motion-base),color var(--motion-base)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 28px;border-radius:var(--radius-pill);font-size:15px;font-weight:600;border:0;cursor:pointer;transition:opacity .2s,transform .15s;min-height:44px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 28px;border-radius:var(--radius-sm);font-size:15px;font-weight:600;border:0;cursor:pointer;transition:opacity .2s,transform .15s;min-height:44px}
 .btn:active{transform:scale(.96)}
 .btn-primary{background:var(--accent);color:var(--accent-on)}.btn-primary:hover{background:var(--accent-hover)}
 .btn-outline{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}.btn-outline:hover{background:var(--accent);color:var(--accent-on)}
@@ -140,7 +140,7 @@ body>.page{position:relative;flex:1;min-height:0}
 .form-group input::placeholder,.form-group textarea::placeholder{color:var(--muted)}
 .form-group input:focus,.form-group textarea:focus{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .form-group textarea{min-height:120px;resize:vertical;border-radius:var(--radius-md)}
-.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--radius-pill)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
 .project-card:focus-visible,.blog-card:focus-visible{border-radius:var(--radius-lg)}
 
@@ -409,7 +409,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius
   color: var(--accent);
   text-decoration: none;
   padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   transition: background .15s;
 }
 .fingerprint-link:hover {
@@ -423,7 +423,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius
   color: var(--accent);
   background: none;
   border: 1px solid var(--border-soft);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   min-height: 44px;
   padding: 0 var(--space-4);
   cursor: pointer;
@@ -459,7 +459,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius
   padding: 0 var(--space-4);
   border: 0;
   background: var(--surface-2);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   font-size: 13px;
   font-weight: 500;
   color: var(--fg-2);
