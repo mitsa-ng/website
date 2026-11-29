@@ -132,11 +132,11 @@ function GoogleSection({ days }: { days: number }) {
         {state.gsc ? (
           <>
             <div className="stats-grid">
-              <div className="stat-card-admin" style={{ borderTop: '3px solid #0071e3' }}>
+              <div className="stat-card-admin">
                 <div className="stat-value">{state.gsc.clicks}</div>
                 <div className="stat-label">{tg.clicks}</div>
               </div>
-              <div className="stat-card-admin" style={{ borderTop: '3px solid #34c759' }}>
+              <div className="stat-card-admin">
                 <div className="stat-value">{state.gsc.impressions}</div>
                 <div className="stat-label">{tg.impressions}</div>
               </div>
@@ -279,15 +279,15 @@ export default function Analytics() {
       {stats && (
         <>
           <div className="stats-grid">
-            <div className="stat-card-admin" style={{ borderTop: '3px solid #0071e3' }}>
+            <div className="stat-card-admin">
               <div className="stat-value">{stats.today.views}</div>
               <div className="stat-label">{ta.views} · {stats.series[stats.series.length - 1]?.date}</div>
             </div>
-            <div className="stat-card-admin" style={{ borderTop: '3px solid #34c759' }}>
+            <div className="stat-card-admin">
               <div className="stat-value">{stats.total.views}</div>
               <div className="stat-label">{ta.totalViews}</div>
             </div>
-            <div className="stat-card-admin" style={{ borderTop: '3px solid #ff9500' }}>
+            <div className="stat-card-admin">
               <div className="stat-value">{stats.total.sessions}</div>
               <div className="stat-label">{ta.totalSessions}</div>
             </div>
