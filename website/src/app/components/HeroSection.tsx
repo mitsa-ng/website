@@ -11,12 +11,16 @@ export default function HeroSection() {
   const avatarLoaded = useImageLoaded(a?.avatarUrl)
   const bgLoaded = useImageLoaded(a?.heroBgImage)
 
+  const base = a?.heroBgColor || '#000'
+  // A 75% veil of the hero color keeps text at 4.5:1 even over the photo's
+  // brightest pixel, assuming the admin's text/background pair contrasts.
+  const scrim = `color-mix(in srgb, ${base} 75%, transparent)`
   const bgStyle: React.CSSProperties | undefined =
     a?.heroBgImage || a?.heroBgColor
       ? {
           background: bgLoaded && a?.heroBgImage
-            ? `url(${a.heroBgImage}) center/cover ${a?.heroBgColor || '#000'}`
-            : a?.heroBgColor || '#000',
+            ? `linear-gradient(${scrim}, ${scrim}), url(${a.heroBgImage}) center/cover ${base}`
+            : base,
         }
       : undefined
 
