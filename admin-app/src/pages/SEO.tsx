@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocale } from '../lib/LocaleContext'
-import { getApiKey, getServerUrl } from '../lib/api'
+import { apiGetRaw, apiPutRaw } from '../lib/api'
 
 interface SeoForm {
   site_title: string
@@ -14,19 +14,6 @@ interface SeoForm {
   theme_color: string
   author_name: string
   author_url: string
-}
-
-async function apiUrl(path: string) {
-  const base = await getServerUrl()
-  return `${base}${path}`
-}
-
-async function apiHeaders() {
-  const key = await getApiKey()
-  return {
-    'Content-Type': 'application/json',
-    ...(key ? { 'X-Api-Key': key } : {}),
-  } as Record<string, string>
 }
 
 export default function SEO() {
@@ -46,31 +33,19 @@ export default function SEO() {
   })
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState<'idle' | 'saved' | 'error'>('idle')
-  const [loaded, setLoaded] = useState(false)
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'failed'>('loading')
 
-  useEffect(() => {
-    apiUrl('/api/settings').then(url =>
-      fetch(url, { headers: {} }).then(r => r.json()).then(data => {
-        if (!data || data.error) return
+  const load = () => {
+    setLoadState('loading')
+    apiGetRaw<Partial<SeoForm>>('/api/settings')
+      .then(data => {
         setForm(prev => ({ ...prev, ...data }))
-        setLoaded(true)
+        setLoadState('ready')
       })
-    )
-  }, [])
+      .catch(() => setLoadState('failed'))
+  }
 
-  useEffect(() => {
-    if (!loaded) return
-    const id = setInterval(async () => {
-      const url = await apiUrl('/api/settings')
-      const h = await apiHeaders()
-      try {
-        const r = await fetch(url, { headers: h })
-        const data = await r.json()
-        if (data && !data.error) setForm(prev => ({ ...prev, ...data }))
-      } catch {}
-    }, 5000)
-    return () => clearInterval(id)
-  }, [loaded])
+  useEffect(load, [])
 
   const handleChange = (key: keyof SeoForm, value: string) => {
     setForm(prev => ({ ...prev, [key]: value }))
@@ -81,11 +56,8 @@ export default function SEO() {
     setSaving(true)
     setStatus('idle')
     try {
-      const url = await apiUrl('/api/settings')
-      const h = await apiHeaders()
-      const r = await fetch(url, { method: 'PUT', headers: h, body: JSON.stringify(form) })
-      if (r.ok) setStatus('saved')
-      else setStatus('error')
+      await apiPutRaw('/api/settings', form)
+      setStatus('saved')
     } catch {
       setStatus('error')
     } finally {
@@ -94,6 +66,22 @@ export default function SEO() {
   }
 
   const s = t.seo
+
+  if (loadState !== 'ready') {
+    return (
+      <div className="settings-page">
+        <div className="settings-header">
+          <h1>{s.title}</h1>
+        </div>
+        {loadState === 'loading' ? <p>{t.settings.loading}</p> : (
+          <>
+            <p className="form-error" role="alert">{t.loadFailed}</p>
+            <button className="btn btn-outline" onClick={load}>{t.retry}</button>
+          </>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className="settings-page">

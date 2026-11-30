@@ -1,9 +1,10 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
 import { useApp } from '../AppContext'
 import { usePoll } from '@/lib/usePoll'
+import { useImageLoaded } from '@/lib/useImageLoaded'
 import Reveal from './Reveal'
+import ListStatus from './ListStatus'
 
 interface Project {
   id: number
@@ -17,18 +18,7 @@ interface Project {
 }
 
 function ProjectThumb({ url }: { url: string | null | undefined }) {
-  const [loaded, setLoaded] = useState(false)
-  const ref = useRef<HTMLImageElement | null>(null)
-
-  useEffect(() => {
-    if (!url) { setLoaded(true); return }
-    const img = new Image()
-    ref.current = img
-    img.onload = () => setLoaded(true)
-    img.src = url
-    if (img.complete) setLoaded(true)
-    return () => { img.onload = null }
-  }, [url])
+  const loaded = useImageLoaded(url)
 
   return (
     <div
@@ -40,7 +30,7 @@ function ProjectThumb({ url }: { url: string | null | undefined }) {
 
 export default function PortfolioSection() {
   const { dict, locale } = useApp()
-  const { data: projects } = usePoll<Project[]>('/api/projects')
+  const { data: projects, error } = usePoll<Project[]>('/api/projects')
 
   const titleKey = locale === 'zh-TW' ? 'titleZh' as const : 'titleEn' as const
   const descKey = locale === 'zh-TW' ? 'descriptionZh' as const : 'descriptionEn' as const
@@ -49,12 +39,13 @@ export default function PortfolioSection() {
     <>
       <div className="page-header">
         <h2>{dict.nav.portfolio}</h2>
-        <span className="count">{(projects || []).length}</span>
+        {projects && <span className="count">{projects.length}</span>}
       </div>
+      {!projects?.length && <ListStatus items={projects} error={error} text={dict.lists.projects} />}
       <div className="project-grid">
-        {(projects || []).map((p, i) => (
-          <Reveal key={p.id} delay={i % 3}>
-            <div className={`project-card${p.link ? ' clickable' : ''}`} onClick={() => p.link && window.open(p.link, '_blank', 'noopener')}>
+        {(projects || []).map((p, i) => {
+          const card = (
+            <>
               <ProjectThumb url={p.imageUrl} />
               <div className="body">
                 <h3>{p[titleKey]}</h3>
@@ -65,9 +56,16 @@ export default function PortfolioSection() {
                   ))}
                 </div>
               </div>
-            </div>
-          </Reveal>
-        ))}
+            </>
+          )
+          return (
+            <Reveal key={p.id} delay={i % 3}>
+              {p.link
+                ? <a className="project-card clickable" href={p.link} target="_blank" rel="noopener">{card}</a>
+                : <div className="project-card">{card}</div>}
+            </Reveal>
+          )
+        })}
       </div>
     </>
   )

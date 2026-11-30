@@ -4,12 +4,6 @@ const mocks = vi.hoisted(() => ({ query: vi.fn(), ensure: vi.fn() }))
 
 vi.mock('@/db', () => ({ query: mocks.query }))
 vi.mock('@/lib/visits-table', () => ({ ensureVisitsTable: mocks.ensure }))
-vi.mock('@/lib/cors', () => ({
-  corsResponse: (body: unknown, init?: ResponseInit) => new Response(JSON.stringify(body), {
-    ...init,
-    headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
-  }),
-}))
 
 import { POST } from './route'
 

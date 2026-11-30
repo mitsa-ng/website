@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import { headers } from 'next/headers'
 import type { Metadata } from 'next'
@@ -23,19 +24,20 @@ interface PostRow {
   fingerprint_en: string | null
 }
 
-function formatDate(d: Date | string | null): string {
-  if (!d) return ''
-  const date = typeof d === 'string' ? new Date(d) : d
-  if (isNaN(date.getTime())) return ''
-  return date.toISOString().slice(0, 10)
-}
-
 function toISO(d: Date | string | null): string | undefined {
   if (!d) return undefined
   const date = typeof d === 'string' ? new Date(d) : d
   if (isNaN(date.getTime())) return undefined
   return date.toISOString()
 }
+
+const getPost = cache(async (slug: string): Promise<PostRow | undefined> => {
+  const rows = await query<PostRow>(
+    'SELECT * FROM posts WHERE slug = $1 AND published = true AND draft = false LIMIT 1',
+    [slug],
+  )
+  return rows[0]
+})
 
 export async function generateStaticParams() {
   try {
@@ -54,13 +56,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const locale = h.get('x-locale') || 'en'
 
   try {
-    const rows = await query<PostRow>(
-      'SELECT * FROM posts WHERE slug = $1 AND published = true AND draft = false LIMIT 1',
-      [slug],
-    )
-    if (rows.length === 0) return { title: 'Post Not Found' }
+    const post = await getPost(slug)
+    if (!post) return { title: 'Post Not Found' }
 
-    const post = rows[0]
     const isZh = locale === 'zh-TW'
     const title = isZh ? post.title_zh : post.title_en
     const description = isZh ? post.excerpt_zh : post.excerpt_en
@@ -90,23 +88,19 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const h = await headers()
   const locale = h.get('x-locale') || 'en'
 
-  let rows: PostRow[]
+  let post: PostRow | undefined
   try {
-    rows = await query<PostRow>(
-      'SELECT * FROM posts WHERE slug = $1 AND published = true AND draft = false LIMIT 1',
-      [slug],
-    )
+    post = await getPost(slug)
   } catch {
     notFound()
   }
-  if (rows.length === 0) notFound()
+  if (!post) notFound()
 
-  const post = rows[0]
   const isZh = locale === 'zh-TW'
   const title = isZh ? post.title_zh : post.title_en
   const content = isZh ? post.content_zh : post.content_en
   const fingerprint = isZh ? post.fingerprint_zh : post.fingerprint_en
-  const publishedAt = formatDate(post.published_at)
+  const publishedAt = toISO(post.published_at)?.slice(0, 10) ?? ''
 
   return (
     <div className="page active page-entering">

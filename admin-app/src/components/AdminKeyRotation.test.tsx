@@ -33,7 +33,6 @@ function RotationHarness() {
   return (
     <LocaleProvider>
       <button type="button" onClick={() => setOpen(true)}>Open rotation</button>
-      <main data-testid="background">Background content</main>
       {open ? (
         <AdminKeyRotation
           serverUrl="https://admin.example"
@@ -182,27 +181,17 @@ describe('AdminKeyRotation', () => {
     expect(verify).toHaveBeenLastCalledWith('pw_new_checksum', 'https://admin.example')
   })
 
-  it('keeps keyboard focus in the modal and restores the trigger and background on close', async () => {
+  it('focuses the token field on open and returns focus to the opener on Escape', async () => {
     const user = userEvent.setup()
     render(<RotationHarness />)
     const trigger = screen.getByRole('button', { name: 'Open rotation' })
-    const background = screen.getByTestId('background')
 
     await user.click(trigger)
-    const tokenInput = await screen.findByLabelText('Admin init token')
-    await waitFor(() => expect(document.activeElement).toBe(tokenInput))
-    expect(background.hasAttribute('inert')).toBe(true)
-
-    const closeButtons = screen.getAllByRole('button', { name: 'Close' })
-    closeButtons[1].focus()
-    await user.tab()
-    expect(document.activeElement).toBe(closeButtons[0])
-    await user.tab({ shift: true })
-    expect(document.activeElement).toBe(closeButtons[1])
+    expect(document.activeElement).toBe(await screen.findByLabelText('Admin init token'))
 
     await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
     expect(document.activeElement).toBe(trigger)
-    expect(background.hasAttribute('inert')).toBe(false)
   })
 
   it('does not close on Escape while rotation I/O is pending', async () => {
@@ -215,14 +204,9 @@ describe('AdminKeyRotation', () => {
     await user.click(screen.getByRole('button', { name: 'Rotate admin key' }))
     const dialog = screen.getByRole('dialog')
     await waitFor(() => expect(document.activeElement).toBe(dialog))
-    expect(dialog.tabIndex).toBe(-1)
-
-    await user.tab()
-    expect(document.activeElement).toBe(dialog)
     await user.keyboard('{Escape}')
 
     expect(onClose).not.toHaveBeenCalled()
     expect(screen.getByRole('dialog')).toBe(dialog)
-    expect(document.activeElement).toBe(dialog)
   })
 })

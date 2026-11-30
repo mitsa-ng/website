@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
+import { useAboutContent } from '@/lib/about'
 
 function toRawUrl(url: string): string {
   try {
@@ -29,19 +30,10 @@ export default function BlogActions({
   content: string
 }) {
   const [copied, setCopied] = useState(false)
-  const [rawUrl, setRawUrl] = useState('')
+  const avatarUrl = useAboutContent()?.avatarUrl
+  const rawUrl = avatarUrl ? toRawUrl(avatarUrl) : ''
   const [imageOk, setImageOk] = useState(false)
   const baseUrl = typeof window !== 'undefined' ? window.location.origin : ''
-
-  useEffect(() => {
-    fetch('/api/settings')
-      .then(r => r.json())
-      .then(d => {
-        const about = typeof d.about_content === 'string' ? JSON.parse(d.about_content) : d.about_content
-        if (about?.avatarUrl) setRawUrl(toRawUrl(about.avatarUrl))
-      })
-      .catch(() => {})
-  }, [])
 
   useEffect(() => {
     if (!rawUrl) return
@@ -68,7 +60,7 @@ export default function BlogActions({
           value={`${baseUrl}/verify/${slug}`}
           size={160}
           level="M"
-          fgColor="#0071e3"
+          fgColor="#0E6B6B"
           marginSize={2}
           imageSettings={imageOk ? {
             src: rawUrl,
@@ -84,7 +76,7 @@ export default function BlogActions({
         {copied ? 'Copied!' : 'Copy raw content for verification'}
       </button>
       <a className="fingerprint-link" href={`/verify/${slug}`}>
-        Verify authenticity →
+        Check the fingerprint →
       </a>
     </div>
   )

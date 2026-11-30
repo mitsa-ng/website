@@ -118,11 +118,11 @@ function GoogleSection({ days }: { days: number }) {
             <h3>{tg.ga4Trend}</h3>
             {state.ga4Trend && state.ga4Trend.length > 0
               ? <TrendChart series={state.ga4Trend.map(p => ({ date: p.date, views: p.sessions, sessions: p.sessions }))} />
-              : <div className="analytics-empty-row">—</div>}
+              : <div className="analytics-empty-row">-</div>}
           </div>
           <div className="analytics-card">
             <h3>{tg.ga4TopPages}</h3>
-            <BarList items={state.ga4Pages || []} empty="—" />
+            <BarList items={state.ga4Pages || []} empty="-" />
           </div>
         </>
       )}
@@ -132,19 +132,19 @@ function GoogleSection({ days }: { days: number }) {
         {state.gsc ? (
           <>
             <div className="stats-grid">
-              <div className="stat-card-admin" style={{ borderTop: '3px solid #0071e3' }}>
+              <div className="stat-card-admin">
                 <div className="stat-value">{state.gsc.clicks}</div>
                 <div className="stat-label">{tg.clicks}</div>
               </div>
-              <div className="stat-card-admin" style={{ borderTop: '3px solid #34c759' }}>
+              <div className="stat-card-admin">
                 <div className="stat-value">{state.gsc.impressions}</div>
                 <div className="stat-label">{tg.impressions}</div>
               </div>
             </div>
             <h3>{tg.topQueries}</h3>
-            <BarList items={state.gsc.topQueries.map(q => ({ label: q.label, views: q.clicks }))} empty="—" />
+            <BarList items={state.gsc.topQueries.map(q => ({ label: q.label, views: q.clicks }))} empty="-" />
           </>
-        ) : <div className="analytics-empty-row">—</div>}
+        ) : <div className="analytics-empty-row">-</div>}
       </div>
     </>
   )
@@ -206,7 +206,7 @@ function TrendChart({ series }: { series: Stats['series'] }) {
               rx={Math.min(3, bw * 0.35)}
               className="analytics-bar"
             >
-              <title>{`${p.date} — ${p.views} / ${p.sessions}`}</title>
+              <title>{`${p.date}: ${p.views} / ${p.sessions}`}</title>
             </rect>
             {series.length <= 28 && (
               <text x={pad + i * bw + bw / 2} y={H - 6} textAnchor="middle" className="analytics-tick">
@@ -279,15 +279,15 @@ export default function Analytics() {
       {stats && (
         <>
           <div className="stats-grid">
-            <div className="stat-card-admin" style={{ borderTop: '3px solid #0071e3' }}>
+            <div className="stat-card-admin">
               <div className="stat-value">{stats.today.views}</div>
               <div className="stat-label">{ta.views} · {stats.series[stats.series.length - 1]?.date}</div>
             </div>
-            <div className="stat-card-admin" style={{ borderTop: '3px solid #34c759' }}>
+            <div className="stat-card-admin">
               <div className="stat-value">{stats.total.views}</div>
               <div className="stat-label">{ta.totalViews}</div>
             </div>
-            <div className="stat-card-admin" style={{ borderTop: '3px solid #ff9500' }}>
+            <div className="stat-card-admin">
               <div className="stat-value">{stats.total.sessions}</div>
               <div className="stat-label">{ta.totalSessions}</div>
             </div>

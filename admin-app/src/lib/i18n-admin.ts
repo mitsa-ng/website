@@ -4,11 +4,12 @@ export const dict = {
   'zh-TW': {
     // App
     verifying: '驗證 API 金鑰中...',
+    loadFailed: '無法載入網站設定，請確認伺服器連線。',
+    retry: '重試',
     // Sidebar
     admin: '管理',
     logout: '登出',
     manageProfiles: '管理站台…',
-    currentServer: '目前伺服器',
     nav: {
       dashboard: '儀表板',
       posts: '文章',
@@ -39,7 +40,7 @@ export const dict = {
     // Login
     login: {
       title: '管理員登入',
-      subtitle: '連線到 Personal Web API',
+      subtitle: '連線到 Nati 網站 API',
       serverUrl: '伺服器網址',
       serverPlaceholder: '留空使用預設',
       apiKey: 'API 金鑰',
@@ -47,10 +48,6 @@ export const dict = {
       login: '登入',
       verifying: '驗證中...',
       firstTime: '第一次使用？初始化管理員金鑰',
-      generate: '產生 API 金鑰',
-      generating: '產生中...',
-      back: '返回登入',
-      failInit: '初始化失敗',
       invalidKey: '無效的 API 金鑰',
       failVerify: '驗證失敗',
     },
@@ -86,8 +83,7 @@ export const dict = {
       topPages: '熱門頁面',
       topReferrers: '來源網域',
       locales: '語言',
-      direct: '直接連結',
-      noData: '尚無資料——訪客瀏覽網站後就會出現。',
+      noData: '尚無資料，訪客瀏覽網站後就會出現。',
       totalViews: '期間總瀏覽',
       totalSessions: '期間總造訪',
       tzNote: '統計以台北時間 (UTC+8) 為每日分界。',
@@ -105,7 +101,7 @@ export const dict = {
       clicks: '點擊',
       impressions: '曝光',
       topQueries: '熱門查詢字',
-      noProperty: '找不到 GA4 資源——請確認此帳戶擁有 Analytics 資源。',
+      noProperty: '找不到 GA4 資源，請確認此帳戶擁有 Analytics 資源。',
       error: 'Google 資料讀取失敗，請重新連接。',
       sessions: '工作階段',
     },
@@ -175,7 +171,7 @@ export const dict = {
       descEn: '描述 (en)',
       price: '價格',
       icon: '圖示',
-      iconPlaceholder: '輸入 Emoji 圖示（如 🚀）',
+      iconPlaceholder: '圖示框內的短字，留空則顯示序號',
       sortOrder: '排序',
       save: '儲存',
       cancel: '取消',
@@ -202,6 +198,7 @@ export const dict = {
       delete: '刪除',
       confirmDelete: '確定刪除此訊息？',
       empty: '尚無任何訊息。',
+      loadFailed: '無法載入此訊息，請確認伺服器連線。',
     },
     // SEO
     seo: {
@@ -256,7 +253,6 @@ export const dict = {
       saved: '已儲存！',
       save: '儲存',
       regen: '重新產生金鑰',
-      confirmRegen: '產生新的 API 金鑰？舊的金鑰將立即失效。',
       brandText: '品牌名稱',
       aboutSection: '關於頁面',
       avatarUrl: '大頭貼網址',
@@ -304,11 +300,12 @@ export const dict = {
   en: {
     // App
     verifying: 'Verifying API key...',
+    loadFailed: 'Could not load site settings. Check the server connection.',
+    retry: 'Retry',
     // Sidebar
     admin: 'Admin',
     logout: 'Logout',
     manageProfiles: 'Manage Sites…',
-    currentServer: 'Current Server',
     nav: {
       dashboard: 'Dashboard',
       posts: 'Posts',
@@ -339,7 +336,7 @@ export const dict = {
     // Login
     login: {
       title: 'Admin Login',
-      subtitle: 'Connect to your Personal Web API',
+      subtitle: 'Connect to your Nati site API',
       serverUrl: 'Server URL',
       serverPlaceholder: 'Leave empty for default',
       apiKey: 'API Key',
@@ -347,10 +344,6 @@ export const dict = {
       login: 'Login',
       verifying: 'Verifying...',
       firstTime: 'First time? Initialize admin key',
-      generate: 'Generate API Key',
-      generating: 'Initializing...',
-      back: 'Back to login',
-      failInit: 'Failed to initialize',
       invalidKey: 'Invalid API key',
       failVerify: 'Verification failed',
     },
@@ -386,8 +379,7 @@ export const dict = {
       topPages: 'Top Pages',
       topReferrers: 'Referrers',
       locales: 'Languages',
-      direct: 'Direct',
-      noData: 'No data yet — it appears once visitors browse the site.',
+      noData: 'No data yet. It appears once visitors browse the site.',
       totalViews: 'Total Views',
       totalSessions: 'Total Sessions',
       tzNote: 'Days are measured in Taipei time (UTC+8).',
@@ -405,7 +397,7 @@ export const dict = {
       clicks: 'Clicks',
       impressions: 'Impressions',
       topQueries: 'Top Queries',
-      noProperty: 'No GA4 property found — make sure this account has an Analytics property.',
+      noProperty: 'No GA4 property found. Make sure this account has an Analytics property.',
       error: 'Failed to read Google data, please reconnect.',
       sessions: 'Sessions',
     },
@@ -475,7 +467,7 @@ export const dict = {
       descEn: 'Desc (en)',
       price: 'Price',
       icon: 'Icon',
-      iconPlaceholder: 'Enter an emoji (e.g. 🚀)',
+      iconPlaceholder: 'Short text for the icon box; empty shows the number',
       sortOrder: 'Sort Order',
       save: 'Save',
       cancel: 'Cancel',
@@ -502,6 +494,7 @@ export const dict = {
       delete: 'Delete',
       confirmDelete: 'Delete this message?',
       empty: 'No messages yet.',
+      loadFailed: 'Could not load this message. Check the server connection.',
     },
     // SEO
     seo: {
@@ -556,7 +549,6 @@ export const dict = {
       saved: 'Saved!',
       save: 'Save',
       regen: 'Regenerate Key',
-      confirmRegen: 'Generate new API key? Old one will stop working.',
       brandText: 'Brand Text',
       aboutSection: 'About Page',
       avatarUrl: 'Avatar URL',

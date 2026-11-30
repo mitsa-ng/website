@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LocaleProvider } from '../lib/LocaleContext'
@@ -6,6 +6,8 @@ import Settings from './Settings'
 import * as api from '../lib/api'
 
 vi.mock('../lib/api', () => ({
+  apiGetRaw: vi.fn(() => Promise.resolve({})),
+  apiPutRaw: vi.fn(() => Promise.resolve()),
   getActiveProfileId: vi.fn(() => null),
   getApiKey: vi.fn(() => Promise.resolve(localStorage.getItem('api_key'))),
   getProfiles: vi.fn(() => []),
@@ -34,7 +36,6 @@ describe('Settings rotation', () => {
     values.clear()
     vi.stubGlobal('localStorage', storage)
     storage.setItem('api_key', 'pw_old_checksum')
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 200 })))
     vi.mocked(api.rotateAdminApiKey).mockResolvedValue('pw_new_checksum')
   })
 
@@ -114,5 +115,41 @@ describe('Settings rotation', () => {
 
     const rotationEntry = await screen.findByRole('button', { name: 'Regenerate Key' })
     expect(getComputedStyle(rotationEntry).minHeight).toBe('44px')
+  })
+})
+
+describe('Settings site data', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem: vi.fn() })
+  })
+
+  afterEach(cleanup)
+
+  it('shows a retryable error instead of empty site fields when loading fails', async () => {
+    const user = userEvent.setup()
+    vi.mocked(api.apiGetRaw)
+      .mockRejectedValueOnce(new Error('down'))
+      .mockResolvedValueOnce({ contact_email: 'owner@example.com' })
+    render(<LocaleProvider><Settings /></LocaleProvider>)
+
+    await screen.findByRole('alert')
+    expect(screen.queryByText('Contact Email')).toBeNull()
+    expect(screen.getByLabelText('API Key')).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+    await screen.findByDisplayValue('owner@example.com')
+  })
+
+  it('offers no signature method and saves hash over a stored signature value', async () => {
+    const user = userEvent.setup()
+    vi.mocked(api.apiGetRaw).mockResolvedValueOnce({ fingerprint_enabled: true, fingerprint_method: 'signature' })
+    render(<LocaleProvider><Settings /></LocaleProvider>)
+
+    const card = (await screen.findByText('Content Fingerprint')).closest('.card-form') as HTMLElement
+    expect(within(card).queryAllByText(/signature/i)).toHaveLength(0)
+    await user.click(within(card).getByRole('button', { name: 'Save' }))
+
+    expect(api.apiPutRaw).toHaveBeenCalledWith('/api/settings', expect.objectContaining({ fingerprint_method: 'hash' }))
   })
 })

@@ -1,9 +1,10 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { useApp } from '../AppContext'
 import { usePoll } from '@/lib/usePoll'
 import Reveal from './Reveal'
+import ListStatus from './ListStatus'
 
 interface BlogPost {
   slug: string
@@ -16,8 +17,7 @@ interface BlogPost {
 
 export default function BlogSection() {
   const { dict, locale } = useApp()
-  const router = useRouter()
-  const { data: posts } = usePoll<BlogPost[]>('/api/posts')
+  const { data: posts, error } = usePoll<BlogPost[]>('/api/posts')
 
   const titleKey = locale === 'zh-TW' ? 'titleZh' as const : 'titleEn' as const
   const excerptKey = locale === 'zh-TW' ? 'excerptZh' as const : 'excerptEn' as const
@@ -26,17 +26,18 @@ export default function BlogSection() {
     <>
       <div className="page-header">
         <h2>{dict.nav.blog}</h2>
-        <span className="count">{(posts || []).length}</span>
+        {posts && <span className="count">{posts.length}</span>}
       </div>
+      {!posts?.length && <ListStatus items={posts} error={error} text={dict.lists.posts} />}
       <div className="blog-list">
         {(posts || []).map((post, i) => (
           <Reveal key={post.slug} delay={Math.min(i, 3)}>
-            <div className="blog-card" onClick={() => router.push(`/${locale}/blog/${post.slug}`)} style={{ cursor: 'pointer' }}>
+            <Link className="blog-card" href={`/${locale}/blog/${post.slug}`}>
               <div className="date">{post.publishedAt?.slice(0, 10)}</div>
               <h3>{post[titleKey]}</h3>
               <p>{post[excerptKey]}</p>
               <span className="read-more">{dict.blog.readMore} →</span>
-            </div>
+            </Link>
           </Reveal>
         ))}
       </div>

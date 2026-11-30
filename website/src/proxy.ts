@@ -15,7 +15,7 @@ const LEGACY_HOSTS = new Set(['mitsa-ng.vercel.app', 'www.mitsa.dpdns.org'])
 const LEGACY_REDIRECT_STATUS = 308
 
 const ALLOW_HEADERS = 'Content-Type, X-Api-Key, X-Admin-Init-Token'
-const ALLOW_METHODS = 'GET, POST, PUT, DELETE, OPTIONS'
+const ALLOW_METHODS = 'GET, POST, PUT, PATCH, DELETE, OPTIONS'
 
 function cors(res: NextResponse, request: NextRequest) {
   const origin = request.headers.get('origin')
@@ -55,31 +55,10 @@ export function proxy(request: NextRequest) {
     return cors(NextResponse.next(), request)
   }
 
+  // Route handlers do their own auth (requireAdmin), so this only adds CORS.
   if (pathname.startsWith('/api')) {
-    if (request.method === 'OPTIONS') {
-      return cors(new NextResponse(null, { status: 204 }), request)
-    }
-
-    const publicPaths = ['/api/contact', '/api/auth/', '/api/track']
-    const publicGetPaths = ['/api/posts', '/api/projects', '/api/services', '/api/settings']
-
-    const isPublic = publicPaths.some(p => pathname === p || pathname.startsWith(p))
-    const isPublicGet = publicGetPaths.some(p => (pathname === p || pathname.startsWith(p + '/'))) && request.method === 'GET'
-
-    if (isPublic || isPublicGet) {
-      return cors(NextResponse.next(), request)
-    }
-
-    if (pathname.startsWith('/api/admin/init') || pathname.startsWith('/api/admin/verify')) {
-      return cors(NextResponse.next(), request)
-    }
-
-    const key = request.headers.get('x-api-key')
-    if (!key || key.split('_').length !== 3) {
-      return cors(NextResponse.json({ error: 'unauthorized' }, { status: 401 }), request)
-    }
-
-    return cors(NextResponse.next(), request)
+    const res = request.method === 'OPTIONS' ? new NextResponse(null, { status: 204 }) : NextResponse.next()
+    return cors(res, request)
   }
 
   if (pathname === '/sitemap.xml' || pathname === '/robots.txt') {

@@ -1,63 +1,22 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
-import { useApp, type PageSection } from '../AppContext'
-import { transformKeys } from '@/lib/transform'
-const SECTIONS: { key: PageSection }[] = [
-  { key: 'about' },
-  { key: 'portfolio' },
-  { key: 'blog' },
-  { key: 'services' },
-  { key: 'resume' },
-  { key: 'contact' },
-]
+import { useApp, useSectionNav, SECTIONS } from '../AppContext'
+import { useSiteSettings } from '@/lib/useSiteSettings'
 
 export default function NavDesktop() {
-  const pathname = usePathname()
-  const router = useRouter()
-  const { dict, locale, setDrawerOpen, toggleTheme, theme, setLocale, setNavigating } = useApp()
-  const [brand, setBrand] = useState('')
-  const isHome = pathname === '/' || pathname === ''
-  const currentSection = isHome ? 'about' : pathname.split('/')[1] || ''
-
-  useEffect(() => {
-    const settings = (window as any).__SETTINGS__
-    if (settings) {
-      const normalized = transformKeys(settings) as Record<string, any>
-      if (normalized.brandText) setBrand(normalized.brandText)
-    }
-  }, [])
-
-  const labels: Record<PageSection, string> = {
-    about: dict.nav.about,
-    portfolio: dict.nav.portfolio,
-    blog: dict.nav.blog,
-    services: dict.nav.services,
-    resume: dict.nav.resume,
-    contact: dict.nav.contact,
-  }
-
-  const handleNav = (key: PageSection) => {
-    setNavigating(true)
-    router.push(`/${locale}/${key}`)
-  }
-
-  const isActive = (key: string) => currentSection === key
+  const { dict, locale, setDrawerOpen, toggleTheme, theme, setLocale } = useApp()
+  const { current, go } = useSectionNav()
+  const brand = useSiteSettings().brand_text as string | undefined
 
   return (
     <div className="nav-desktop">
       <div className="brand">
-        {brand || 'Personal Web'}
+        {brand || 'Nati'}
       </div>
       <div className="nav-links">
-        {SECTIONS.map(s => (
-          <button
-            key={s.key}
-            className={isActive(s.key) ? 'active' : ''}
-            onClick={() => handleNav(s.key)}
-          >
-            {labels[s.key]}
+        {SECTIONS.map(key => (
+          <button key={key} className={current === key ? 'active' : ''} onClick={() => go(key)}>
+            {dict.nav[key]}
           </button>
         ))}
       </div>

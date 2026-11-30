@@ -5,18 +5,16 @@ import { transformKeys } from './transform'
 
 export function usePoll<T = unknown>(url: string, intervalMs = 30_000) {
   const [data, setData] = useState<T | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
 
   useEffect(() => {
     let cancelled = false
 
     const fetch_ = () => {
-      setLoading(true)
       fetch(url)
-        .then(r => r.json())
-        .then(d => { if (!cancelled && (!d.error || Array.isArray(d))) setData(transformKeys<T>(d)) })
-        .catch(() => {})
-        .finally(() => { if (!cancelled) setLoading(false) })
+        .then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))
+        .then(d => { if (!cancelled) { setData(transformKeys<T>(d)); setError(false) } })
+        .catch(() => { if (!cancelled) setError(true) })
     }
 
     fetch_()
@@ -31,5 +29,5 @@ export function usePoll<T = unknown>(url: string, intervalMs = 30_000) {
     }
   }, [url, intervalMs])
 
-  return { data, loading }
+  return { data, error }
 }

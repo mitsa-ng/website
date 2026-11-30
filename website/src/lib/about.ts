@@ -1,4 +1,4 @@
-import { transformKeys } from './transform'
+import { useSiteSettings } from './useSiteSettings'
 
 export interface AboutContent {
   avatarUrl: string
@@ -19,28 +19,6 @@ export interface AboutContent {
   certifications: { id: string; year: string; nameZh: string; nameEn: string; issuerZh: string; issuerEn: string }[]
 }
 
-let promise: Promise<AboutContent | null> | null = null
-
-function fromSettings(): AboutContent | null {
-  if (typeof window === 'undefined') return null
-  try {
-    const s = (window as any).__SETTINGS__
-    if (!s?.about_content) return null
-    const c = typeof s.about_content === 'string' ? JSON.parse(s.about_content) : s.about_content
-    return c as AboutContent
-  } catch { return null }
-}
-
-export function getAboutContent(): Promise<AboutContent | null> {
-  const cached = fromSettings()
-  if (cached) return Promise.resolve(cached)
-  if (!promise) {
-    promise = fetch('/api/settings')
-      .then(r => r.json())
-      .then(d => transformKeys(d) as Record<string, any>)
-      .then(d => (d.aboutContent as AboutContent) || null)
-      .catch(() => null)
-      .finally(() => { promise = null })
-  }
-  return promise
+export function useAboutContent(): AboutContent | null {
+  return (useSiteSettings().about_content as AboutContent | undefined) ?? null
 }

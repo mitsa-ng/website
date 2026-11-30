@@ -1,6 +1,5 @@
 'use client'
 
-import Splash from '../components/Splash'
 import StatusBar from '../components/StatusBar'
 import NavDesktop from '../components/NavDesktop'
 import TabBar from '../components/TabBar'
@@ -11,7 +10,6 @@ import RouteLoader from '../components/RouteLoader'
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <Splash />
       <StatusBar />
       <NavDesktop />
       <RouteLoader />

@@ -1,7 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { transaction } from '@/db';
 import { generateApiKey } from '@/lib/api-key';
-import { corsResponse } from '@/lib/cors';
 
 function safeEqual(a: string, b: string): boolean {
   const ab = Buffer.from(a);
@@ -12,16 +11,13 @@ function safeEqual(a: string, b: string): boolean {
 
 export async function POST(req: Request) {
   try {
-    // Guard the init endpoint with an optional one-time deployment token.
-    // When ADMIN_INIT_TOKEN is set, only requests carrying a matching
-    // X-Admin-Init-Token header can mint a new admin key. This prevents the
-    // first random visitor on a fresh deploy from owning the admin key.
-    // When unset (e.g. local dev), init stays open but the response warns.
+    // ADMIN_INIT_TOKEN stops a stranger from minting the first key on a fresh
+    // deploy. Unset (local dev), init stays open and the response warns.
     const initToken = process.env.ADMIN_INIT_TOKEN;
     if (initToken) {
       const provided = req.headers.get('x-admin-init-token');
       if (!provided || !safeEqual(provided, initToken)) {
-        return corsResponse({ error: 'unauthorized' }, { status: 401 });
+        return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
     }
 
@@ -32,7 +28,7 @@ export async function POST(req: Request) {
       if (body.label) label = body.label;
       if (body.force) force = true;
     } catch {
-      // no body — use defaults
+      // No body: keep the defaults.
     }
 
     const apiKey = await transaction(async query => {
@@ -60,16 +56,16 @@ export async function POST(req: Request) {
     });
 
     if (!apiKey) {
-      return corsResponse({ error: 'api key already exists' }, { status: 400 });
+      return Response.json({ error: 'api key already exists' }, { status: 400 });
     }
 
-    const res = corsResponse({ raw: apiKey.raw, label, warning: 'save this key now, it will not be shown again' });
+    const res = Response.json({ raw: apiKey.raw, label, warning: 'save this key now, it will not be shown again' });
     if (!initToken) {
       res.headers.set('X-Setup-Warning', 'ADMIN_INIT_TOKEN not set - init is unguarded');
     }
     return res;
   } catch {
     console.error('Init error');
-    return corsResponse({ error: 'unable to initialize api key' }, { status: 500 });
+    return Response.json({ error: 'unable to initialize api key' }, { status: 500 });
   }
 }

@@ -1,67 +1,75 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
 import { useApp } from '../AppContext'
-import { getAboutContent } from '@/lib/about'
-import type { AboutContent } from '@/lib/about'
+import { useAboutContent } from '@/lib/about'
+import { useImageLoaded } from '@/lib/useImageLoaded'
 import Reveal from './Reveal'
 
 export default function HeroSection() {
-  const { dict, locale } = useApp()
-  const [about, setAbout] = useState<AboutContent | null>(null)
-  const [avatarLoaded, setAvatarLoaded] = useState(false)
-  const [bgLoaded, setBgLoaded] = useState(false)
-  const imgRef = useRef<HTMLImageElement | null>(null)
-  useEffect(() => { getAboutContent().then(setAbout) }, [])
-  const a = about
+  const { locale } = useApp()
+  const a = useAboutContent()
+  const zh = locale === 'zh-TW'
+  const name = zh ? a?.nameZh : a?.nameEn
+  const subtitle = zh ? a?.subtitleZh : a?.subtitleEn
+  const bio = zh ? a?.bioZh : a?.bioEn
+  const stats = a?.stats
+  const avatarLoaded = useImageLoaded(a?.avatarUrl)
+  const bgLoaded = useImageLoaded(a?.heroBgImage)
 
-  useEffect(() => {
-    if (!a?.avatarUrl) { setAvatarLoaded(true); return }
-    const img = new Image()
-    imgRef.current = img
-    img.onload = () => setAvatarLoaded(true)
-    img.src = a.avatarUrl
-    if (img.complete) setAvatarLoaded(true)
-    return () => { img.onload = null }
-  }, [a?.avatarUrl])
-
-  useEffect(() => {
-    if (!a?.heroBgImage) { setBgLoaded(true); return }
-    const img = new Image()
-    img.onload = () => setBgLoaded(true)
-    img.src = a.heroBgImage
-    if (img.complete) setBgLoaded(true)
-    return () => { img.onload = null }
-  }, [a?.heroBgImage])
-
+  const base = a?.heroBgColor || '#121614'
+  // A 75% veil of the hero color keeps text at 4.5:1 even over the photo's
+  // brightest pixel, assuming the admin's text/background pair contrasts.
+  const scrim = `color-mix(in srgb, ${base} 75%, transparent)`
   const bgStyle: React.CSSProperties | undefined =
     a?.heroBgImage || a?.heroBgColor
       ? {
           background: bgLoaded && a?.heroBgImage
-            ? `url(${a.heroBgImage}) center/cover ${a?.heroBgColor || '#000'}`
-            : a?.heroBgColor || '#000',
+            ? `linear-gradient(${scrim}, ${scrim}), url(${a.heroBgImage}) center/cover ${base}`
+            : base,
         }
       : undefined
 
   const textColor = a?.heroTextColor || undefined
 
+  if (!a?.avatarUrl && !name && !subtitle && !bio && !stats?.length) return null
+
   return (
     <div className="hero-dark" style={{ ...bgStyle, color: textColor }}>
-      <Reveal>
-        <div
-          className={`avatar-img${a?.avatarUrl ? (avatarLoaded ? ' img-fade-in' : ' img-shimmer') : ' img-shimmer'}`}
-          style={a?.avatarUrl && avatarLoaded ? { backgroundImage: `url(${a.avatarUrl})` } : undefined}
-        />
-      </Reveal>
-      <Reveal delay={1}>
-        <h1>{a ? (locale === 'zh-TW' ? a.nameZh : a.nameEn) : dict.hero.name}</h1>
-      </Reveal>
-      <Reveal delay={2}>
-        <p className="subtitle">{a ? (locale === 'zh-TW' ? a.subtitleZh : a.subtitleEn) : dict.hero.subtitle}</p>
-      </Reveal>
-      <Reveal delay={3}>
-        <p className="bio">{a ? (locale === 'zh-TW' ? a.bioZh : a.bioEn) : dict.hero.bio}</p>
-      </Reveal>
+      {a?.avatarUrl && (
+        <Reveal className="hero-avatar">
+          <div
+            className={`avatar-img${avatarLoaded ? ' img-fade-in' : ' img-shimmer'}`}
+            style={avatarLoaded ? { backgroundImage: `url(${a.avatarUrl})` } : undefined}
+          />
+        </Reveal>
+      )}
+      {name && (
+        <Reveal delay={1}>
+          <h1>{name}</h1>
+        </Reveal>
+      )}
+      {subtitle && (
+        <Reveal delay={2}>
+          <p className="subtitle">{subtitle}</p>
+        </Reveal>
+      )}
+      {bio && (
+        <Reveal delay={3}>
+          <p className="bio">{bio}</p>
+        </Reveal>
+      )}
+      {!!stats?.length && (
+        <Reveal delay={4}>
+          <div className="hero-facts">
+            {stats.map((s, i) => (
+              <div key={i} className="fact">
+                <span className="num">{s.num}</span>
+                <span className="label">{zh ? s.labelZh : s.labelEn}</span>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      )}
     </div>
   )
 }

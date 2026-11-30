@@ -1,8 +1,9 @@
 'use client'
 
-import { useState, useEffect, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useApp } from '../AppContext'
 import { transformKeys } from '@/lib/transform'
+import { useSiteSettings } from '@/lib/useSiteSettings'
 import Reveal from './Reveal'
 
 interface SiteSettings {
@@ -19,15 +20,8 @@ export default function ContactSection() {
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState(false)
-  const [settings, setSettings] = useState<SiteSettings | null>(null)
+  const settings = transformKeys<Partial<SiteSettings>>(useSiteSettings())
   const { showToast } = useApp()
-
-  useEffect(() => {
-    fetch('/api/settings')
-      .then(r => r.json())
-      .then(d => setSettings(transformKeys<SiteSettings>(d)))
-      .catch(() => {})
-  }, [])
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -43,10 +37,10 @@ export default function ContactSection() {
         showToast(dict.contact.success)
         setName(''); setEmail(''); setMessage('')
       } else {
-        showToast(dict.contact.error, 'error')
+        showToast(dict.contact.error)
       }
     } catch {
-      showToast(dict.contact.error, 'error')
+      showToast(dict.contact.error)
     } finally {
       setSending(false)
     }

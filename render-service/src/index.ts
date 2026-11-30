@@ -1,19 +1,8 @@
-import express from 'express';
-import cors from 'cors';
-import cron from 'node-cron';
+import nodemailer from 'nodemailer';
 import { db } from './db.js';
 import { posts, contacts } from './schema.js';
+import { contactEmailHtml } from './contactEmail.js';
 import { eq, and, isNotNull, lte } from 'drizzle-orm';
-
-const app = express();
-const PORT = process.env.PORT || 3001;
-
-app.use(cors());
-app.use(express.json());
-
-app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', uptime: process.uptime() });
-});
 
 async function publishScheduledPosts() {
   try {
@@ -61,17 +50,6 @@ async function sendContactNotifications() {
       return;
     }
 
-    let nodemailer: any;
-    try {
-      nodemailer = await import('nodemailer');
-    } catch {
-      console.log('nodemailer not available, skipping email');
-      for (const c of unNotified) {
-        await db.update(contacts).set({ notified: true }).where(eq(contacts.id, c.id));
-      }
-      return;
-    }
-
     const transporter = nodemailer.createTransport({
       host: smtpHost,
       port: smtpPort,
@@ -86,12 +64,7 @@ async function sendContactNotifications() {
           to: notifyEmail,
           subject: `New Contact: ${c.name}`,
           text: `Name: ${c.name}\nEmail: ${c.email}\nDate: ${c.createdAt}\n\nMessage:\n${c.message}`,
-          html: `<h2>New Contact Message</h2>
-<p><strong>Name:</strong> ${c.name}</p>
-<p><strong>Email:</strong> ${c.email}</p>
-<p><strong>Date:</strong> ${c.createdAt}</p>
-<hr>
-<p>${c.message.replace(/\n/g, '<br>')}</p>`,
+          html: contactEmailHtml(c),
         });
         await db.update(contacts).set({ notified: true }).where(eq(contacts.id, c.id));
         console.log(`Notified for contact from: ${c.name}`);
@@ -104,15 +77,6 @@ async function sendContactNotifications() {
   }
 }
 
-cron.schedule('* * * * *', () => {
-  publishScheduledPosts();
-});
-
-cron.schedule('*/5 * * * *', () => {
-  sendContactNotifications();
-});
-
-app.listen(PORT, () => {
-  console.log(`Render service running on port ${PORT}`);
-  console.log('Crons: publish every minute, email every 5 minutes');
-});
+setInterval(publishScheduledPosts, 60_000);
+setInterval(sendContactNotifications, 300_000);
+console.log('Render worker started: publish every minute, email every 5 minutes');

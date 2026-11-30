@@ -2,27 +2,12 @@ import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 
 const PREFIX = 'pw';
 
-// scrypt parameters — N=2^15 (cost), r=8 (block size), p=1 (parallelism).
-// These are the values recommended by the OWASP password storage cheat
-// sheet for interactive logins, and run in ~50-100ms on modern hardware,
-// which is acceptable for an admin key check that happens once per request.
-// maxmem must exceed 128 * N * r bytes (= 32 MiB here); 64 MiB gives headroom.
+// maxmem must exceed 128 * N * r bytes (32 MiB here).
 const SCRYPT_KEYLEN = 64;
 const SCRYPT_PARAMS = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 
-interface ScryptParams {
-  N: number;
-  r: number;
-  p: number;
-  maxmem?: number;
-}
-
-/**
- * Embedded checksum in the raw key (visible to the user). This is NOT a
- * security feature — it only lets humans detect a typo'd key before it
- * reaches the DB. Kept from the original implementation for backward
- * compatibility of the raw-key format.
- */
+// Catches typos in a pasted key; not a security feature.
+// Every issued key embeds it, so changing it invalidates them.
 function customChecksum(input: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < input.length; i++) {
@@ -45,16 +30,10 @@ export function hashApiKey(raw: string): string {
   return `scrypt$${N}$${r}$${p}$${salt.toString('hex')}$${hash.toString('hex')}`;
 }
 
-/**
- * Verify a raw key against a stored hash. Supports the current `scrypt$`
- * format. Any other format (including legacy customHash strings) is
- * treated as invalid — legacy keys are automatically rejected and must
- * be regenerated. Comparison is constant-time.
- */
+// Only the scrypt$ format verifies, in constant time. Keys stored with the
+// legacy hash fail and must be regenerated.
 export function verifyApiKeyHash(raw: string, stored: string): boolean {
-  // Wrap the whole parse + scrypt in a try/catch so a malformed/corrupted
-  // stored hash (e.g. from a tampered DB row) is rejected as invalid rather
-  // than surfacing as an uncaught 500 on the requireAdmin path.
+  // A corrupt stored hash returns false instead of a 500.
   try {
     if (typeof stored !== 'string') return false;
     const parts = stored.split('$');
@@ -71,8 +50,7 @@ export function verifyApiKeyHash(raw: string, stored: string): boolean {
 
     // maxmem must cover 128 * N * r; use a generous bound so legacy/changed
     // params in stored hashes still verify.
-    const params: ScryptParams = { N, r, p, maxmem: Math.max(64 * 1024 * 1024, 128 * N * r * 2) };
-    const computed = scryptSync(raw, salt, expectedHash.length, params);
+    const computed = scryptSync(raw, salt, expectedHash.length, { N, r, p, maxmem: Math.max(64 * 1024 * 1024, 128 * N * r * 2) });
     return computed.length === expectedHash.length && timingSafeEqual(computed, expectedHash);
   } catch {
     return false;
@@ -87,15 +65,9 @@ export function generateApiKey(label: string) {
   return { raw, hash, prefix: PREFIX };
 }
 
-/**
- * Verify a raw key + stored hash, including the embedded checksum check.
- * Kept as the single entry point used by auth.ts / verify route so those
- * callers don't need to know about the checksum step.
- */
+// Expects a key that already passed validateApiKeyFormat.
 export function verifyApiKey(rawKey: string, storedHash: string): boolean {
   const parts = rawKey.split('_');
-  if (parts.length !== 3) return false;
-  if (parts[0] !== PREFIX) return false;
   if (customChecksum(parts[1]) !== parts[2]) return false;
   return verifyApiKeyHash(rawKey, storedHash);
 }
