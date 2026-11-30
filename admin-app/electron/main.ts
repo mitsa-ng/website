@@ -93,7 +93,7 @@ ipcMain.handle('google-auth', async () => {
       const code = u.searchParams.get('code')
       if (code && u.searchParams.get('state') === state) {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Connection': 'close' })
-        res.end('<html><body style="font-family:system-ui;text-align:center;padding:60px"><h2>&#10003; OK</h2><p>Personal Web Admin</p><script>setTimeout(()=>window.close(),3000)</script></body></html>')
+        res.end('<html><body style="font-family:system-ui;text-align:center;padding:60px"><h2>&#10003; OK</h2><p>Nati Admin</p><script>setTimeout(()=>window.close(),3000)</script></body></html>')
         finish(() => resolve(code))
       } else {
         res.writeHead(400, { 'Content-Type': 'text/plain', 'Connection': 'close' })

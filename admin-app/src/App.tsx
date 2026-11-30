@@ -58,7 +58,7 @@ function AppInner() {
     <div className="app-layout">
       <div className="title-bar">
         <div className="title-bar-traffic" />
-        <span className="title-bar-text">Personal Web Admin</span>
+        <span className="title-bar-text">Nati Admin</span>
       </div>
       <div className="app-body">
         <Sidebar onLogout={handleLogout} />
