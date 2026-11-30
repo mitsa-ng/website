@@ -9,7 +9,7 @@ export default function StatusBar() {
 
   return (
     <div className="app-status">
-      <span className="brand">{brand || 'Personal Web'}</span>
+      <span className="brand">{brand || 'Nati'}</span>
       <button className="menu-btn" onClick={() => setDrawerOpen(true)} aria-label="Menu">
         <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round"/></svg>
       </button>

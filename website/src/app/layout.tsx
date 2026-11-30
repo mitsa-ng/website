@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   const s = await fetchSettings()
   const title = s.site_title || "Nati's Web"
-  const description = s.site_description || "Nati's personal portfolio & blog. Full-stack developer, UI designer, and creative problem solver."
+  const description = s.site_description || undefined
 
   const icons: Metadata['icons'] = {}
   if (s.favicon_url) {

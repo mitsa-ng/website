@@ -9,7 +9,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
   return {
     name: title,
     short_name: title,
-    description: s.site_description || "Nati's personal portfolio & blog",
+    description: s.site_description || undefined,
     start_url: '/',
     display: 'standalone',
     background_color: themeColor,

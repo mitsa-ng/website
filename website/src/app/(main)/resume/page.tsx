@@ -1,14 +1,12 @@
 import { headers } from 'next/headers'
 import { localizedMetadata } from '@/lib/seo'
+import { fetchSettings } from '@/lib/settings'
 import SectionPage from '../../components/SectionPage'
 import ResumeSection from '../../components/ResumeSection'
 
 export async function generateMetadata() {
-  return localizedMetadata(
-    (await headers()).get('x-locale'),
-    ['簡歷', 'Nati 的簡歷：工作經歷、學歷與專業認證。'],
-    ['Resume', 'Nati\'s resume: work experience, education, and professional certifications.'],
-  )
+  const [h, s] = await Promise.all([headers(), fetchSettings()])
+  return localizedMetadata(h.get('x-locale'), ['簡歷', 'Resume'], s.site_description)
 }
 
 export default function Page() {

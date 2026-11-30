@@ -12,7 +12,7 @@ export function websiteJsonLd(overrides?: { name?: string; description?: string 
     '@type': 'WebSite',
     name: overrides?.name || "Nati's Web",
     url: SITE_ORIGIN,
-    description: overrides?.description || "Nati's personal portfolio & blog. Full-stack developer, UI designer, and creative problem solver.",
+    description: overrides?.description || undefined,
   }
 }
 
@@ -56,7 +56,7 @@ export function articleJsonLd({
   }
 }
 
-export function localizedMetadata(locale: string | null, zh: [string, string], en: [string, string]): Metadata {
-  const [title, description] = locale === 'zh-TW' ? zh : en
+export function localizedMetadata(locale: string | null, [zh, en]: [string, string], description?: string): Metadata {
+  const title = locale === 'zh-TW' ? zh : en
   return { title, description, openGraph: { title: `${title} | Nati's Web`, description } }
 }
