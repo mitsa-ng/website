@@ -29,7 +29,6 @@ export async function generateMetadata(): Promise<Metadata> {
     icons.apple = s.favicon_url
   } else {
     icons.icon = [{ url: '/icon.svg', type: 'image/svg+xml' }]
-    icons.apple = '/icon.svg'
   }
 
   const other: Record<string, string> = {
