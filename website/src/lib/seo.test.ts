@@ -55,16 +55,19 @@ describe('robots()', () => {
 })
 
 describe('localizedMetadata', () => {
-  it('picks the zh-TW pair for zh-TW and the English pair otherwise', async () => {
+  it('picks the title for the locale and takes the description from settings', async () => {
     const { localizedMetadata } = await freshSeo()
-    const zh: [string, string] = ['關於', '中文描述']
-    const en: [string, string] = ['About', 'English description']
-    expect(localizedMetadata('zh-TW', zh, en)).toEqual({
+    expect(localizedMetadata('zh-TW', ['關於', 'About'], 'From admin')).toEqual({
       title: '關於',
-      description: '中文描述',
-      openGraph: { title: "關於 | Nati's Web", description: '中文描述' },
+      description: 'From admin',
+      openGraph: { title: "關於 | Nati's Web", description: 'From admin' },
     })
-    expect(localizedMetadata(null, zh, en).title).toBe('About')
-    expect(localizedMetadata('en', zh, en).openGraph).toEqual({ title: "About | Nati's Web", description: 'English description' })
+    expect(localizedMetadata(null, ['關於', 'About'], 'x').title).toBe('About')
+  })
+
+  it('states nothing about the owner when the admin left the description empty', async () => {
+    const { localizedMetadata, websiteJsonLd } = await freshSeo()
+    expect(localizedMetadata('en', ['關於', 'About'], undefined).description).toBeUndefined()
+    expect(websiteJsonLd().description).toBeUndefined()
   })
 })
