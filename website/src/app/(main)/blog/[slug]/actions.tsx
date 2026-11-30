@@ -60,7 +60,7 @@ export default function BlogActions({
           value={`${baseUrl}/verify/${slug}`}
           size={160}
           level="M"
-          fgColor="#0071e3"
+          fgColor="#0E6B6B"
           marginSize={2}
           imageSettings={imageOk ? {
             src: rawUrl,

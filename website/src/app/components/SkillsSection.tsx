@@ -11,7 +11,7 @@ export default function SkillsSection() {
   if (!skills?.length) return null
 
   return (
-    <div className="content-white">
+    <div className="about-section">
       <div className="section-label">{dict.sections.skills}</div>
       <Reveal>
         <div className="skill-grid">

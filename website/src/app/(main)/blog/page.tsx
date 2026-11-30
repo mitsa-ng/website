@@ -1,14 +1,12 @@
 import { headers } from 'next/headers'
 import { localizedMetadata } from '@/lib/seo'
+import { fetchSettings } from '@/lib/settings'
 import SectionPage from '../../components/SectionPage'
 import BlogSection from '../../components/BlogSection'
 
 export async function generateMetadata() {
-  return localizedMetadata(
-    (await headers()).get('x-locale'),
-    ['部落格', 'Nati 的部落格：技術文章、設計思考與專案心得。'],
-    ['Blog', 'Nati\'s blog: technical articles, design thoughts, and project insights.'],
-  )
+  const [h, s] = await Promise.all([headers(), fetchSettings()])
+  return localizedMetadata(h.get('x-locale'), ['部落格', 'Blog'], s)
 }
 
 export default function Page() {

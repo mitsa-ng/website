@@ -1,14 +1,12 @@
 import { headers } from 'next/headers'
 import { localizedMetadata } from '@/lib/seo'
+import { fetchSettings } from '@/lib/settings'
 import SectionPage from '../../components/SectionPage'
 import ContactSection from '../../components/ContactSection'
 
 export async function generateMetadata() {
-  return localizedMetadata(
-    (await headers()).get('x-locale'),
-    ['聯絡', '與 Nati 聯絡：發送訊息或查看聯絡資訊。'],
-    ['Contact', 'Contact Nati: send a message or check contact information.'],
-  )
+  const [h, s] = await Promise.all([headers(), fetchSettings()])
+  return localizedMetadata(h.get('x-locale'), ['聯絡', 'Contact'], s)
 }
 
 export default function Page() {

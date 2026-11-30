@@ -11,7 +11,7 @@ export default function NavDesktop() {
   return (
     <div className="nav-desktop">
       <div className="brand">
-        {brand || 'Personal Web'}
+        {brand || 'Nati'}
       </div>
       <div className="nav-links">
         {SECTIONS.map(key => (

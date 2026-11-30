@@ -10,7 +10,7 @@ interface Props {
 
 export default function JsonLd({ type }: Props) {
   const about = useAboutContent()
-  const seoSettings = useSiteSettings() as { author_name?: string; author_url?: string }
+  const seoSettings = useSiteSettings() as { author_name?: string; author_url?: string; site_description?: string }
 
   let json: Record<string, unknown>
 
@@ -20,7 +20,7 @@ export default function JsonLd({ type }: Props) {
         name: seoSettings?.author_name
           ? `${seoSettings.author_name}'s Web`
           : undefined,
-        description: undefined,
+        description: seoSettings?.site_description,
       })
       break
     case 'person':

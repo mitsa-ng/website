@@ -8,7 +8,6 @@ import TabBar from './components/TabBar'
 import Drawer from './components/Drawer'
 import Toast from './components/Toast'
 import HeroSection from './components/HeroSection'
-import StatsSection from './components/StatsSection'
 import SkillsSection from './components/SkillsSection'
 import TimelineSection from './components/TimelineSection'
 import PortfolioSection from './components/PortfolioSection'
@@ -28,7 +27,6 @@ function PageView({ page }: { page: PageSection }) {
       {page === 'about' && (
         <>
           <HeroSection />
-          <StatsSection />
           <SkillsSection />
           <TimelineSection />
         </>

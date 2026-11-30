@@ -12,10 +12,11 @@ export default function HeroSection() {
   const name = zh ? a?.nameZh : a?.nameEn
   const subtitle = zh ? a?.subtitleZh : a?.subtitleEn
   const bio = zh ? a?.bioZh : a?.bioEn
+  const stats = a?.stats
   const avatarLoaded = useImageLoaded(a?.avatarUrl)
   const bgLoaded = useImageLoaded(a?.heroBgImage)
 
-  const base = a?.heroBgColor || '#000'
+  const base = a?.heroBgColor || '#121614'
   // A 75% veil of the hero color keeps text at 4.5:1 even over the photo's
   // brightest pixel, assuming the admin's text/background pair contrasts.
   const scrim = `color-mix(in srgb, ${base} 75%, transparent)`
@@ -30,14 +31,18 @@ export default function HeroSection() {
 
   const textColor = a?.heroTextColor || undefined
 
+  if (!a?.avatarUrl && !name && !subtitle && !bio && !stats?.length) return null
+
   return (
     <div className="hero-dark" style={{ ...bgStyle, color: textColor }}>
-      <Reveal>
-        <div
-          className={`avatar-img${a?.avatarUrl ? (avatarLoaded ? ' img-fade-in' : ' img-shimmer') : ' img-shimmer'}`}
-          style={a?.avatarUrl && avatarLoaded ? { backgroundImage: `url(${a.avatarUrl})` } : undefined}
-        />
-      </Reveal>
+      {a?.avatarUrl && (
+        <Reveal className="hero-avatar">
+          <div
+            className={`avatar-img${avatarLoaded ? ' img-fade-in' : ' img-shimmer'}`}
+            style={avatarLoaded ? { backgroundImage: `url(${a.avatarUrl})` } : undefined}
+          />
+        </Reveal>
+      )}
       {name && (
         <Reveal delay={1}>
           <h1>{name}</h1>
@@ -51,6 +56,18 @@ export default function HeroSection() {
       {bio && (
         <Reveal delay={3}>
           <p className="bio">{bio}</p>
+        </Reveal>
+      )}
+      {!!stats?.length && (
+        <Reveal delay={4}>
+          <div className="hero-facts">
+            {stats.map((s, i) => (
+              <div key={i} className="fact">
+                <span className="num">{s.num}</span>
+                <span className="label">{zh ? s.labelZh : s.labelEn}</span>
+              </div>
+            ))}
+          </div>
         </Reveal>
       )}
     </div>
