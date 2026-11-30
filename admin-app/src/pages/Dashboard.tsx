@@ -78,12 +78,12 @@ export default function Dashboard() {
   const traffic = usePollTraffic()
 
   const cards = [
-    { label: t.dashboard.posts, value: stats?.posts, color: '#0071e3' },
-    { label: t.dashboard.projects, value: stats?.projects, color: '#34c759' },
-    { label: t.dashboard.services, value: stats?.services, color: '#ff9500' },
-    { label: t.dashboard.contacts, value: stats?.contacts, color: '#ff3b30' },
-    { label: t.dashboard.todayViews, value: traffic?.today.views, color: '#af52de' },
-    { label: t.dashboard.weekViews, value: traffic?.total.views, color:'#5ac8fa', sparkline: true },
+    { label: t.dashboard.posts, value: stats?.posts },
+    { label: t.dashboard.projects, value: stats?.projects },
+    { label: t.dashboard.services, value: stats?.services },
+    { label: t.dashboard.contacts, value: stats?.contacts },
+    { label: t.dashboard.todayViews, value: traffic?.today.views },
+    { label: t.dashboard.weekViews, value: traffic?.total.views, sparkline: true },
   ]
 
   return (
@@ -91,8 +91,8 @@ export default function Dashboard() {
       <h2 className="page-title">{t.dashboard.title}</h2>
       <div className="stats-grid">
         {cards.map(c => (
-          <div key={c.label} className="stat-card-admin" style={{ borderTop: `3px solid ${c.color}` }}>
-            <div className="stat-value">{c.value ?? '—'}</div>
+          <div key={c.label} className="stat-card-admin">
+            <div className="stat-value">{c.value ?? '-'}</div>
             {c.sparkline && traffic && <Sparkline points={traffic.series.map(p => p.views)} />}
             <div className="stat-label">{c.label}</div>
           </div>

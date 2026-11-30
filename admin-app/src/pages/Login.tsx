@@ -1,7 +1,8 @@
 import { useState, useEffect, type FormEvent } from 'react'
-import { setApiKey, setServerUrl, verifyApiKey, getConfig, setConfig, addProfile, setActiveProfileId, getProfiles } from '../lib/api'
+import { setApiKey, setServerUrl, getServerUrl, verifyApiKey, addProfile, setActiveProfileId, getProfiles } from '../lib/api'
 import { useLocale } from '../lib/LocaleContext'
 import AdminKeyRotation from '../components/AdminKeyRotation'
+import BrandMark from '../components/BrandMark'
 
 interface Props {
   onLogin: () => void
@@ -32,16 +33,13 @@ export default function Login({ onLogin }: Props) {
     setActiveProfileId(profile.id)
   }
 
-  // Check if already configured on mount
   useEffect(() => {
-    getConfig().then(config => {
-      if (config && config.serverUrl && config.apiSecret) {
-        setServerUrlState(config.serverUrl)
-        setApiSecret(config.apiSecret)
-        setUrl(config.serverUrl)
-        setMode('enter')
-      }
-    }).catch(console.error)
+    getServerUrl().then(saved => {
+      if (!saved) return
+      setServerUrlState(saved)
+      setUrl(saved)
+      setMode('enter')
+    })
   }, [])
 
   const handleSetup = async (e: FormEvent) => {
@@ -54,11 +52,6 @@ export default function Login({ onLogin }: Props) {
     setError('')
     try {
       const normalizedUrl = serverUrl.replace(/\/$/, '')
-      await setConfig({
-        serverUrl: normalizedUrl,
-        apiSecret,
-        configuredAt: Date.now()
-      })
       const ok = await verifyApiKey(apiSecret, normalizedUrl)
       if (!ok) {
         setError('Invalid API secret')
@@ -100,12 +93,11 @@ export default function Login({ onLogin }: Props) {
     }
   }
 
-  // Setup Mode - First time configuration
   if (mode === 'setup') {
     return (
       <div className="login-screen">
         <div className="login-card">
-          <div className="login-brand">P</div>
+          <BrandMark className="login-brand" />
           <h1>Admin Setup</h1>
           <p className="login-sub">Configure your server connection</p>
 
@@ -159,7 +151,7 @@ export default function Login({ onLogin }: Props) {
   return (
     <div className="login-screen">
       <div className="login-card">
-        <div className="login-brand">P</div>
+        <BrandMark className="login-brand" />
         <h1>{t.login.title}</h1>
         <p className="login-sub">{t.login.subtitle}</p>
 

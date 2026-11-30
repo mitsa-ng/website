@@ -1,18 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { apiGet, apiPost, apiPut, type Post } from '../lib/api'
+import { apiGet, apiGetRaw, apiPost, apiPut, type Post } from '../lib/api'
 import { useLocale } from '../lib/LocaleContext'
-
-async function getSettings() {
-  const base = localStorage.getItem('server_url')
-  const key = localStorage.getItem('api_key')
-  const url = base ? `${base}/api/settings` : '/api/settings'
-  const res = await fetch(url, {
-    headers: { ...(key ? { 'X-Api-Key': key } : {}) },
-  })
-  if (!res.ok) return {}
-  return res.json()
-}
 
 export default function PostEditor() {
   const { t } = useLocale()
@@ -37,9 +26,9 @@ export default function PostEditor() {
   const [fingerprintEnabled, setFingerprintEnabled] = useState(false)
 
   useEffect(() => {
-    getSettings().then(d => {
-      setFingerprintEnabled(!!d.fingerprint_enabled)
-    })
+    apiGetRaw<{ fingerprint_enabled?: boolean }>('/api/settings')
+      .then(d => setFingerprintEnabled(!!d.fingerprint_enabled))
+      .catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -116,9 +105,7 @@ export default function PostEditor() {
           </div>
           {fingerprintEnabled && form.fingerprintZh && (
             <div className="form-group">
-              <label style={{ color: 'var(--meta)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                Content Fingerprint
-              </label>
+              <label>Content Fingerprint</label>
               <code style={{ fontSize: 11, fontFamily: 'monospace', color: 'var(--muted)', wordBreak: 'break-all', lineHeight: 1.6 }} title={form.fingerprintZh}>
                 {form.fingerprintZh}
               </code>
@@ -141,9 +128,7 @@ export default function PostEditor() {
           </div>
           {fingerprintEnabled && form.fingerprintEn && (
             <div className="form-group">
-              <label style={{ color: 'var(--meta)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                Content Fingerprint
-              </label>
+              <label>Content Fingerprint</label>
               <code style={{ fontSize: 11, fontFamily: 'monospace', color: 'var(--muted)', wordBreak: 'break-all', lineHeight: 1.6 }} title={form.fingerprintEn}>
                 {form.fingerprintEn}
               </code>

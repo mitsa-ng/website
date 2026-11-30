@@ -1,35 +1,7 @@
 import { useState, useEffect } from 'react'
-import { getActiveProfileId, getApiKey, getProfiles, saveProfiles, setApiKey, getServerUrl, setServerUrl } from '../lib/api'
+import { apiGetRaw, apiPutRaw, getActiveProfileId, getApiKey, getProfiles, saveProfiles, setApiKey, getServerUrl, setServerUrl } from '../lib/api'
 import { useLocale } from '../lib/LocaleContext'
 import AdminKeyRotation from '../components/AdminKeyRotation'
-
-async function apiHeaders() {
-  const key = await getApiKey()
-  return {
-    'Content-Type': 'application/json',
-    ...(key ? { 'X-Api-Key': key } : {}),
-  } as Record<string, string>
-}
-
-async function apiUrl(path: string) {
-  const base = await getServerUrl()
-  return `${base}${path}`
-}
-
-async function settingsGet<T>(): Promise<T> {
-  const res = await fetch(await apiUrl('/api/settings'), { headers: await apiHeaders() })
-  if (!res.ok) throw new Error(await res.text())
-  return res.json()
-}
-
-async function settingsPut(body: unknown): Promise<void> {
-  const res = await fetch(await apiUrl('/api/settings'), {
-    method: 'PUT',
-    headers: await apiHeaders(),
-    body: JSON.stringify(body),
-  })
-  if (!res.ok) throw new Error(await res.text())
-}
 
 interface StatItem { id: string; num: string; labelZh: string; labelEn: string }
 interface ExpItem { id: string; period: string; titleZh: string; titleEn: string; orgZh: string; orgEn: string }
@@ -65,8 +37,7 @@ interface SiteSettings {
   site_icon?: string
   about_content?: AboutContent
   fingerprint_enabled?: boolean
-  fingerprint_method?: 'hash' | 'signature'
-  fingerprint_public_key?: string
+  fingerprint_method?: 'hash'
 }
 
 interface RotationTarget {
@@ -113,7 +84,7 @@ function TagInput({ tags, onChange, placeholder }: { tags: string[]; onChange: (
     if (v && !tags.includes(v)) { onChange([...tags, v]); setInput('') }
   }
   return (
-    <div className="tag-input-wrap" style={{ padding: '6px 8px', border: '1px solid var(--border)', borderRadius: 'var(--radius)', minHeight: 36 }}>
+    <div className="tag-input-wrap" style={{ padding: '6px 8px', border: '1px solid var(--border-input)', borderRadius: 'var(--radius)', minHeight: 36 }}>
       {tags.map(t => (
         <span key={t} className="tag-pill">
           {t}
@@ -137,22 +108,11 @@ export default function Settings() {
   const [key, setKeyState] = useState('')
   const [url, setUrlState] = useState('')
   const [saved, setSaved] = useState(false)
-  const [site, setSite] = useState<SiteSettings>(defaultSettings)
-  const [about, setAbout] = useState<AboutContent>(defaultAbout)
-  const [siteSaved, setSiteSaved] = useState(false)
-  const [fingerprintSaved, setFingerprintSaved] = useState(false)
-  const [loading, setLoading] = useState(true)
   const [rotationTarget, setRotationTarget] = useState<RotationTarget | null>(null)
 
   useEffect(() => {
     getApiKey().then(k => setKeyState(k || ''))
     getServerUrl().then(setUrlState)
-    settingsGet<any>().then(s => {
-      setSite({ ...defaultSettings, ...s })
-      const raw = s.about_content
-      setAbout(raw ? { ...defaultAbout(), ...(typeof raw === 'string' ? JSON.parse(raw) : raw) } : defaultAbout())
-      setLoading(false)
-    }).catch(() => setLoading(false))
   }, [])
 
   const handleSave = async () => {
@@ -177,29 +137,6 @@ export default function Settings() {
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)
   }
-
-  const handleSiteSave = async () => {
-    try {
-      const payload = { ...site, about_content: about }
-      await settingsPut(payload)
-      setSiteSaved(true)
-      setTimeout(() => setSiteSaved(false), 2000)
-    } catch (e: any) {
-      alert(t.settings.error + ': ' + (e.message || e))
-    }
-  }
-
-  const handleFingerprintSave = async () => {
-    try {
-      await settingsPut(site)
-      setFingerprintSaved(true)
-      setTimeout(() => setFingerprintSaved(false), 2000)
-    } catch (e: any) {
-      alert(t.settings.error + ': ' + (e.message || e))
-    }
-  }
-
-  const updateAbout = (patch: Partial<AboutContent>) => setAbout(p => ({ ...p, ...patch }))
 
   return (
     <div className="page">
@@ -229,6 +166,66 @@ export default function Settings() {
         />
       ) : null}
 
+      <SiteSettingsForm />
+    </div>
+  )
+}
+
+function SiteSettingsForm() {
+  const { t } = useLocale()
+  const [site, setSite] = useState<SiteSettings>(defaultSettings)
+  const [about, setAbout] = useState<AboutContent>(defaultAbout)
+  const [siteSaved, setSiteSaved] = useState(false)
+  const [fingerprintSaved, setFingerprintSaved] = useState(false)
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const loading = loadState === 'loading'
+
+  const load = () => {
+    setLoadState('loading')
+    apiGetRaw<any>('/api/settings').then(s => {
+      setSite({ ...defaultSettings, ...s, fingerprint_method: 'hash' })
+      const raw = s.about_content
+      setAbout(raw ? { ...defaultAbout(), ...(typeof raw === 'string' ? JSON.parse(raw) : raw) } : defaultAbout())
+      setLoadState('ready')
+    }).catch(() => setLoadState('failed'))
+  }
+
+  useEffect(load, [])
+
+  const handleSiteSave = async () => {
+    try {
+      const payload = { ...site, about_content: about }
+      await apiPutRaw('/api/settings', payload)
+      setSiteSaved(true)
+      setTimeout(() => setSiteSaved(false), 2000)
+    } catch (e: any) {
+      alert(t.settings.error + ': ' + (e.message || e))
+    }
+  }
+
+  const handleFingerprintSave = async () => {
+    try {
+      await apiPutRaw('/api/settings', site)
+      setFingerprintSaved(true)
+      setTimeout(() => setFingerprintSaved(false), 2000)
+    } catch (e: any) {
+      alert(t.settings.error + ': ' + (e.message || e))
+    }
+  }
+
+  const updateAbout = (patch: Partial<AboutContent>) => setAbout(p => ({ ...p, ...patch }))
+
+  if (loadState === 'failed') {
+    return (
+      <div className="card-form" style={{ maxWidth: 500, marginBottom: 24 }}>
+        <p className="form-error" role="alert">{t.loadFailed}</p>
+        <button className="btn btn-outline" onClick={load}>{t.retry}</button>
+      </div>
+    )
+  }
+
+  return (
+    <>
       <div className="card-form" style={{ maxWidth: 500, marginBottom: 24 }}>
         <h3 style={{ marginBottom: 16, fontSize: 16 }}>{t.settings.siteSection}</h3>
         {loading ? (
@@ -303,31 +300,6 @@ export default function Settings() {
                 Enable Content Fingerprint
               </label>
             </div>
-            {site.fingerprint_enabled && (
-              <>
-                <div className="form-group">
-                  <label>Method</label>
-                  <select
-                    value={site.fingerprint_method || 'hash'}
-                    onChange={e => setSite(s => ({ ...s, fingerprint_method: e.target.value as 'hash' | 'signature' }))}
-                    style={{ padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', fontSize: 14, background: 'var(--surface-warm)' }}
-                  >
-                    <option value="hash">SHA-256 Hash</option>
-                    <option value="signature">Digital Signature (coming soon)</option>
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label>Public Key (for signature verification)</label>
-                  <textarea
-                    rows={3}
-                    value={site.fingerprint_public_key || ''}
-                    onChange={e => setSite(s => ({ ...s, fingerprint_public_key: e.target.value }))}
-                    placeholder="PEM public key for signature verification..."
-                    style={{ fontSize: 11, fontFamily: 'monospace' }}
-                  />
-                </div>
-              </>
-            )}
             <div className="form-actions" style={{ marginTop: 12 }}>
               <button className="btn btn-primary" onClick={handleFingerprintSave}>{fingerprintSaved ? t.settings.saved : t.settings.save}</button>
             </div>
@@ -580,6 +552,6 @@ export default function Settings() {
           </div>
         </div>
       )}
-    </div>
+    </>
   )
 }
