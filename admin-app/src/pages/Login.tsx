@@ -2,6 +2,7 @@ import { useState, useEffect, type FormEvent } from 'react'
 import { setApiKey, setServerUrl, getServerUrl, verifyApiKey, addProfile, setActiveProfileId, getProfiles } from '../lib/api'
 import { useLocale } from '../lib/LocaleContext'
 import AdminKeyRotation from '../components/AdminKeyRotation'
+import BrandMark from '../components/BrandMark'
 
 interface Props {
   onLogin: () => void
@@ -96,7 +97,7 @@ export default function Login({ onLogin }: Props) {
     return (
       <div className="login-screen">
         <div className="login-card">
-          <div className="login-brand">N</div>
+          <BrandMark className="login-brand" />
           <h1>Admin Setup</h1>
           <p className="login-sub">Configure your server connection</p>
 
@@ -150,7 +151,7 @@ export default function Login({ onLogin }: Props) {
   return (
     <div className="login-screen">
       <div className="login-card">
-        <div className="login-brand">N</div>
+        <BrandMark className="login-brand" />
         <h1>{t.login.title}</h1>
         <p className="login-sub">{t.login.subtitle}</p>
 

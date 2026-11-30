@@ -60,10 +60,7 @@ h1, h2, h3 { font-family: var(--font-heading); }
   box-shadow: 0 24px 80px rgba(0,0,0,0.3);
 }
 .login-brand {
-  width: 52px; height: 52px; border-radius: 14px;
-  background: var(--accent);
-  display: grid; place-items: center;
-  color: #fff; font-size: 26px; font-weight: 700;
+  display: block; width: 52px; height: 52px;
   margin: 0 auto 18px;
 }
 .login-card h1 { text-align: center; font-size: 22px; font-weight: 700; margin-bottom: 4px; }
@@ -230,10 +227,7 @@ h1, h2, h3 { font-family: var(--font-heading); }
 .btn-outline-danger { background: none; border: 1px solid var(--danger); color: var(--danger); }
 .btn-outline-danger:hover { background: var(--danger); color: #fff; }
 .brand-icon {
-  width: 30px; height: 30px; border-radius: 8px;
-  background: var(--accent);
-  display: grid; place-items: center; color: #fff;
-  font-size: 14px; font-weight: 700;
+  width: 30px; height: 30px;
   flex-shrink: 0;
 }
 .sidebar-nav {

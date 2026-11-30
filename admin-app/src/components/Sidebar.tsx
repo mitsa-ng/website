@@ -4,6 +4,7 @@ import { useLocale } from '../lib/LocaleContext'
 import type { Locale } from '../lib/i18n-admin'
 import { getProfiles, getActiveProfile, setActiveProfileId, switchProfile } from '../lib/api'
 import ProfileManager from './ProfileManager'
+import BrandMark from './BrandMark'
 
 interface Props {
   onLogout: () => void
@@ -55,7 +56,7 @@ export default function Sidebar({ onLogout }: Props) {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
-        <span className="brand-icon">N</span>
+        <BrandMark className="brand-icon" />
         <span>{t.admin}</span>
       </div>
 
