@@ -55,7 +55,7 @@ export default function Sidebar({ onLogout }: Props) {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
-        <span className="brand-icon">P</span>
+        <span className="brand-icon">N</span>
         <span>{t.admin}</span>
       </div>
 

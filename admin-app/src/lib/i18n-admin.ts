@@ -40,7 +40,7 @@ export const dict = {
     // Login
     login: {
       title: '管理員登入',
-      subtitle: '連線到 Personal Web API',
+      subtitle: '連線到 Nati 網站 API',
       serverUrl: '伺服器網址',
       serverPlaceholder: '留空使用預設',
       apiKey: 'API 金鑰',
@@ -336,7 +336,7 @@ export const dict = {
     // Login
     login: {
       title: 'Admin Login',
-      subtitle: 'Connect to your Personal Web API',
+      subtitle: 'Connect to your Nati site API',
       serverUrl: 'Server URL',
       serverPlaceholder: 'Leave empty for default',
       apiKey: 'API Key',

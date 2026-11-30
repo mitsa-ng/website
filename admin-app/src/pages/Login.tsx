@@ -96,7 +96,7 @@ export default function Login({ onLogin }: Props) {
     return (
       <div className="login-screen">
         <div className="login-card">
-          <div className="login-brand">P</div>
+          <div className="login-brand">N</div>
           <h1>Admin Setup</h1>
           <p className="login-sub">Configure your server connection</p>
 
@@ -150,7 +150,7 @@ export default function Login({ onLogin }: Props) {
   return (
     <div className="login-screen">
       <div className="login-card">
-        <div className="login-brand">P</div>
+        <div className="login-brand">N</div>
         <h1>{t.login.title}</h1>
         <p className="login-sub">{t.login.subtitle}</p>
 
