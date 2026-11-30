@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useApp } from '@/app/AppContext'
 import { transformKeys } from '@/lib/transform'
+import { useAboutContent } from '@/lib/about'
+import { useSiteSettings } from '@/lib/useSiteSettings'
 import { QRCodeSVG } from 'qrcode.react'
 
 interface PostData {
@@ -24,27 +26,25 @@ export default function VerifyPage() {
   const { locale } = useApp()
   const [post, setPost] = useState<PostData | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [pastedContent, setPastedContent] = useState('')
   const [status, setStatus] = useState<VerifyStatus>('idle')
-  const [avatarUrl, setAvatarUrl] = useState('')
-  const [fingerprintEnabled, setFingerprintEnabled] = useState(false)
+  const avatarUrl = useAboutContent()?.avatarUrl ?? ''
+  const fingerprintEnabled = !!useSiteSettings().fingerprint_enabled
   const slug = params.slug as string
   const baseUrl = typeof window !== 'undefined' ? window.location.origin : ''
 
   useEffect(() => {
     if (!slug) return
-    Promise.all([
-      fetch(`/api/posts/${slug}`).then(r => r.json()),
-      fetch('/api/settings').then(r => r.json()),
-    ]).then(([postData, settingsData]) => {
-      if (postData.error) return
-      setPost(transformKeys<PostData>(postData))
-      const about = typeof settingsData.about_content === 'string'
-        ? JSON.parse(settingsData.about_content)
-        : settingsData.about_content
-      if (about?.avatarUrl) setAvatarUrl(about.avatarUrl)
-      setFingerprintEnabled(!!settingsData.fingerprint_enabled)
-    }).catch(() => {}).finally(() => setLoading(false))
+    fetch(`/api/posts/${slug}`)
+      .then(r => {
+        if (r.status === 404) return null
+        if (!r.ok) throw new Error(`HTTP ${r.status}`)
+        return r.json()
+      })
+      .then(postData => { if (postData) setPost(transformKeys<PostData>(postData)) })
+      .catch(() => setLoadFailed(true))
+      .finally(() => setLoading(false))
   }, [slug])
 
   const title = locale === 'zh-TW' ? post?.titleZh : post?.titleEn
@@ -52,9 +52,7 @@ export default function VerifyPage() {
 
   const handleVerify = async () => {
     if (!pastedContent.trim() || !fingerprint) return
-    // Use the Web Crypto API (browser-native) instead of Node's crypto
-    // module, which is unavailable in client components at runtime.
-    // Output is lowercase hex to match the server-side SHA-256 fingerprint.
+    // Lowercase hex, to match the server-side SHA-256 fingerprint.
     const data = new TextEncoder().encode(pastedContent)
     const digest = await crypto.subtle.digest('SHA-256', data)
     const hash = [...new Uint8Array(digest)]
@@ -84,6 +82,17 @@ export default function VerifyPage() {
     )
   }
 
+  if (loadFailed) {
+    return (
+      <div className="verify-page">
+        <div className="verify-container">
+          <p className="verify-message">Couldn&apos;t load this article. Reload the page to try again.</p>
+          <button className="btn btn-outline" onClick={() => router.push(`/blog/${slug}`)}>Back to article</button>
+        </div>
+      </div>
+    )
+  }
+
   if (!post) {
     return (
       <div className="verify-page">
@@ -103,7 +112,7 @@ export default function VerifyPage() {
           Back to article
         </button>
 
-        <h1 className="verify-title">Content Authenticity Verification</h1>
+        <h1 className="verify-title">Fingerprint check</h1>
         <p className="verify-subtitle">{title}</p>
 
         <div className="verify-qr-wrap">
@@ -112,8 +121,7 @@ export default function VerifyPage() {
               value={`${baseUrl}/verify/${post.slug}`}
               size={160}
               level="M"
-              fgColor="#0071e3"
-              bgColor="transparent"
+              fgColor="#0E6B6B"
               marginSize={2}
               imageSettings={avatarUrl ? {
                 src: avatarUrl,
@@ -159,7 +167,7 @@ export default function VerifyPage() {
           <div className="verify-result verify-result-match">
             <svg viewBox="0 0 24 24" width="24" height="24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z" fill="currentColor"/></svg>
             <div>
-              <strong>Content verified</strong>
+              <strong>Fingerprint matches</strong>
               <p>The content matches the fingerprint this site published for the article.</p>
             </div>
           </div>
@@ -169,8 +177,8 @@ export default function VerifyPage() {
           <div className="verify-result verify-result-mismatch">
             <svg viewBox="0 0 24 24" width="24" height="24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z" fill="currentColor"/></svg>
             <div>
-              <strong>Content modified</strong>
-              <p>The content does not match the fingerprint this site published. It differs from the original.</p>
+              <strong>Fingerprint does not match</strong>
+              <p>The content does not match the fingerprint this site published, so it differs from the published article.</p>
             </div>
           </div>
         )}

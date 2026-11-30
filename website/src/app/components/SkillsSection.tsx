@@ -1,23 +1,21 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import { useApp } from '../AppContext'
-import { getAboutContent } from '@/lib/about'
-import type { AboutContent } from '@/lib/about'
+import { useAboutContent } from '@/lib/about'
 import Reveal from './Reveal'
 
 export default function SkillsSection() {
   const { dict, locale } = useApp()
-  const [about, setAbout] = useState<AboutContent | null>(null)
-  useEffect(() => { getAboutContent().then(setAbout) }, [])
-  const skills = about ? (locale === 'zh-TW' ? about.skillsZh : about.skillsEn) : null
+  const about = useAboutContent()
+  const skills = locale === 'zh-TW' ? about?.skillsZh : about?.skillsEn
+  if (!skills?.length) return null
 
   return (
-    <div className="content-white">
+    <div className="about-section">
       <div className="section-label">{dict.sections.skills}</div>
       <Reveal>
         <div className="skill-grid">
-          {(skills || (dict.skills as string[])).map((s: string) => (
+          {skills.map(s => (
             <span key={s} className="pill">{s}</span>
           ))}
         </div>

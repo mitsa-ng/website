@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next"
+import { Noto_Sans_TC, Space_Grotesk } from 'next/font/google'
 import { headers } from 'next/headers'
 import { fetchSettings } from '@/lib/settings'
 import { SITE_ORIGIN } from '@/lib/seo'
@@ -9,6 +10,9 @@ import VisitTracker from "./components/VisitTracker"
 
 const DEFAULT_LOCALE = 'en'
 
+const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk' })
+const notoSansTC = Noto_Sans_TC({ preload: false, variable: '--font-noto-tc' })
+
 export async function generateMetadata(): Promise<Metadata> {
   const h = await headers()
   const locale = h.get('x-locale') || DEFAULT_LOCALE
@@ -17,15 +21,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
   const s = await fetchSettings()
   const title = s.site_title || "Nati's Web"
-  const description = s.site_description || "Nati's personal portfolio & blog — full-stack developer, UI designer, and creative problem solver."
+  const description = s.site_description || undefined
 
   const icons: Metadata['icons'] = {}
   if (s.favicon_url) {
     icons.icon = [{ url: s.favicon_url }, { url: '/icon.svg', type: 'image/svg+xml' }]
     icons.apple = s.favicon_url
   } else {
-    icons.icon = [{ url: '/favicon.ico' }, { url: '/icon.svg', type: 'image/svg+xml' }]
-    icons.apple = '/icon.svg'
+    icons.icon = [{ url: '/icon.svg', type: 'image/svg+xml' }]
   }
 
   const other: Record<string, string> = {
@@ -76,7 +79,10 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#f5f5f7',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#FAF8F4' },
+    { media: '(prefers-color-scheme: dark)', color: '#121614' },
+  ],
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -85,12 +91,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lang = locale === 'zh-TW' ? 'zh-Hant-TW' : 'en'
 
   const s = await fetchSettings()
-  const themeColor = s.theme_color || '#f5f5f7'
   const gaId = s.ga_id as string | undefined
   const clientSettings = JSON.stringify(s)
 
   return (
-    <html lang={lang} data-locale={locale} className="h-full antialiased" style={{ colorScheme: 'light dark' }}>
+    <html lang={lang} data-locale={locale} className={`${spaceGrotesk.variable} ${notoSansTC.variable} h-full antialiased`} style={{ colorScheme: 'light dark' }}>
       <head />
       <body className="h-full">
         <GAScript gaId={gaId} />

@@ -1,9 +1,9 @@
 'use client'
 
-import { useRouter, usePathname } from 'next/navigation'
-import { useApp } from '../AppContext'
+import { useApp, useSectionNav } from '../AppContext'
 import { usePoll } from '@/lib/usePoll'
 import Reveal from './Reveal'
+import ListStatus from './ListStatus'
 
 interface Service {
   id: number
@@ -12,15 +12,12 @@ interface Service {
   descriptionZh: string
   descriptionEn: string
   price: string
-  icon: string
 }
 
 export default function ServicesSection() {
-  const router = useRouter()
-  const pathname = usePathname()
-  const { dict, locale, setActivePage, setNavigating } = useApp()
-  const { data: services } = usePoll<Service[]>('/api/services')
-  const isHome = pathname === '/' || pathname === ''
+  const { dict, locale } = useApp()
+  const { go } = useSectionNav()
+  const { data: services, error } = usePoll<Service[]>('/api/services')
 
   const titleKey = locale === 'zh-TW' ? 'titleZh' as const : 'titleEn' as const
   const descKey = locale === 'zh-TW' ? 'descriptionZh' as const : 'descriptionEn' as const
@@ -30,22 +27,19 @@ export default function ServicesSection() {
       <div className="page-header">
         <h2>{dict.nav.services}</h2>
       </div>
-      <div className="services-grid">
+      {!services?.length && <ListStatus items={services} error={error} text={dict.lists.services} />}
+      <div className="services-list">
         {(services || []).map((s, i) => (
-          <Reveal key={s.id} delay={i % 2}>
+          <Reveal key={s.id} delay={Math.min(i, 3)}>
             <div className="service-card">
-              <div className="icon-box"><span>{s.icon || i + 1}</span></div>
-              <h3>{s[titleKey]}</h3>
-              <p>{s[descKey]}</p>
-              <div className="price">{s.price}</div>
-              <button className="btn btn-primary" onClick={() => {
-                if (isHome) {
-                  setActivePage('contact')
-                } else {
-                  setNavigating(true)
-                  router.push(`/${locale}/contact`)
-                }
-              }}>{dict.services.contact}</button>
+              <div>
+                <h3>{s[titleKey]}</h3>
+                <p>{s[descKey]}</p>
+              </div>
+              <div className="service-side">
+                <div className="price">{s.price}</div>
+                <button className="btn btn-outline" onClick={() => go('contact')}>{dict.services.contact}</button>
+              </div>
             </div>
           </Reveal>
         ))}
