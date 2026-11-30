@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
     icons.icon = [{ url: s.favicon_url }, { url: '/icon.svg', type: 'image/svg+xml' }]
     icons.apple = s.favicon_url
   } else {
-    icons.icon = [{ url: '/favicon.ico' }, { url: '/icon.svg', type: 'image/svg+xml' }]
+    icons.icon = [{ url: '/icon.svg', type: 'image/svg+xml' }]
     icons.apple = '/icon.svg'
   }
 
@@ -92,7 +92,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lang = locale === 'zh-TW' ? 'zh-Hant-TW' : 'en'
 
   const s = await fetchSettings()
-  const themeColor = s.theme_color || '#f5f5f7'
   const gaId = s.ga_id as string | undefined
   const clientSettings = JSON.stringify(s)
 
