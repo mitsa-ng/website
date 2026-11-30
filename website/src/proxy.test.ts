@@ -141,6 +141,12 @@ describe('API and static paths bypass locale routing', () => {
     expect(rewriteSpy).not.toHaveBeenCalled()
   })
 
+  it.each(['/apple-icon.png', '/icon.svg', '/favicon.ico'])('serves the icon %s without a locale redirect', path => {
+    proxy(req(path))
+    expect(redirectSpy).not.toHaveBeenCalled()
+    expect(rewriteSpy).not.toHaveBeenCalled()
+  })
+
   it('leaves sitemap.xml and robots.txt untouched', () => {
     proxy(req('/sitemap.xml'))
     proxy(req('/robots.txt'))

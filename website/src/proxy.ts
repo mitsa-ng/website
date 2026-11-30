@@ -51,7 +51,7 @@ function tabTarget(request: NextRequest, locale: string): URL | null {
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  if (pathname.startsWith('/_next') || pathname.startsWith('/favicon') || pathname === '/icon.svg' || pathname === '/manifest.webmanifest') {
+  if (pathname.startsWith('/_next') || pathname.startsWith('/favicon') || pathname.startsWith('/apple-icon') || pathname === '/icon.svg' || pathname === '/manifest.webmanifest') {
     return cors(NextResponse.next(), request)
   }
 
