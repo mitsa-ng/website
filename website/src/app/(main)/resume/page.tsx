@@ -6,7 +6,7 @@ import ResumeSection from '../../components/ResumeSection'
 
 export async function generateMetadata() {
   const [h, s] = await Promise.all([headers(), fetchSettings()])
-  return localizedMetadata(h.get('x-locale'), ['簡歷', 'Resume'], s.site_description)
+  return localizedMetadata(h.get('x-locale'), ['簡歷', 'Resume'], s)
 }
 
 export default function Page() {

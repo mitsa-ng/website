@@ -6,7 +6,7 @@ import BlogSection from '../../components/BlogSection'
 
 export async function generateMetadata() {
   const [h, s] = await Promise.all([headers(), fetchSettings()])
-  return localizedMetadata(h.get('x-locale'), ['部落格', 'Blog'], s.site_description)
+  return localizedMetadata(h.get('x-locale'), ['部落格', 'Blog'], s)
 }
 
 export default function Page() {

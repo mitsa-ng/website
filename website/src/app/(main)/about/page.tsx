@@ -9,7 +9,7 @@ import JsonLd from '../../components/JsonLd'
 
 export async function generateMetadata() {
   const [h, s] = await Promise.all([headers(), fetchSettings()])
-  return localizedMetadata(h.get('x-locale'), ['關於', 'About'], s.site_description)
+  return localizedMetadata(h.get('x-locale'), ['關於', 'About'], s)
 }
 
 export default function Page() {

@@ -6,7 +6,7 @@ import ContactSection from '../../components/ContactSection'
 
 export async function generateMetadata() {
   const [h, s] = await Promise.all([headers(), fetchSettings()])
-  return localizedMetadata(h.get('x-locale'), ['聯絡', 'Contact'], s.site_description)
+  return localizedMetadata(h.get('x-locale'), ['聯絡', 'Contact'], s)
 }
 
 export default function Page() {

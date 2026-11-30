@@ -56,7 +56,23 @@ export function articleJsonLd({
   }
 }
 
-export function localizedMetadata(locale: string | null, [zh, en]: [string, string], description?: string): Metadata {
+type SeoSettings = { site_title?: string; site_description?: string; default_og_image?: string }
+
+// A page's openGraph replaces the layout's whole object, so repeat the site-wide fields here.
+export function localizedMetadata(locale: string | null, [zh, en]: [string, string], s: SeoSettings): Metadata {
   const title = locale === 'zh-TW' ? zh : en
-  return { title, description, openGraph: { title: `${title} | Nati's Web`, description } }
+  const siteName = s.site_title || "Nati's Web"
+  const description = s.site_description || undefined
+  return {
+    title,
+    description,
+    openGraph: {
+      title: `${title} | ${siteName}`,
+      description,
+      siteName,
+      locale: locale === 'zh-TW' ? 'zh_TW' : 'en_US',
+      type: 'website',
+      images: s.default_og_image ? [{ url: s.default_og_image, width: 1200, height: 630 }] : undefined,
+    },
+  }
 }

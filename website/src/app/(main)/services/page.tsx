@@ -6,7 +6,7 @@ import ServicesSection from '../../components/ServicesSection'
 
 export async function generateMetadata() {
   const [h, s] = await Promise.all([headers(), fetchSettings()])
-  return localizedMetadata(h.get('x-locale'), ['服務', 'Services'], s.site_description)
+  return localizedMetadata(h.get('x-locale'), ['服務', 'Services'], s)
 }
 
 export default function Page() {

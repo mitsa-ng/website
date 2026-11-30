@@ -6,7 +6,7 @@ import PortfolioSection from '../../components/PortfolioSection'
 
 export async function generateMetadata() {
   const [h, s] = await Promise.all([headers(), fetchSettings()])
-  return localizedMetadata(h.get('x-locale'), ['作品集', 'Portfolio'], s.site_description)
+  return localizedMetadata(h.get('x-locale'), ['作品集', 'Portfolio'], s)
 }
 
 export default function Page() {
