@@ -1,6 +1,5 @@
 import { query } from '@/db';
 import { revalidatePath } from 'next/cache';
-import { corsResponse } from '@/lib/cors';
 import { requireAdmin } from '@/lib/auth';
 
 export async function GET(req: Request) {
@@ -15,7 +14,7 @@ export async function GET(req: Request) {
   const data = authorized
     ? await query<any>('SELECT * FROM services ORDER BY sort_order DESC')
     : await query<any>('SELECT * FROM services WHERE published = true AND draft = false ORDER BY sort_order DESC');
-  return corsResponse(data);
+  return Response.json(data);
 }
 
 export async function POST(req: Request) {
@@ -33,5 +32,5 @@ export async function POST(req: Request) {
   );
 
   revalidatePath('/');
-  return corsResponse(result[0]);
+  return Response.json(result[0]);
 }
