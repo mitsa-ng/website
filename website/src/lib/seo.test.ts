@@ -55,19 +55,29 @@ describe('robots()', () => {
 })
 
 describe('localizedMetadata', () => {
-  it('picks the title for the locale and takes the description from settings', async () => {
+  it('picks the title for the locale and fills description and og from settings', async () => {
     const { localizedMetadata } = await freshSeo()
-    expect(localizedMetadata('zh-TW', ['關於', 'About'], 'From admin')).toEqual({
+    const settings = { site_title: 'Nati Studio', site_description: 'From admin', default_og_image: 'https://x/og.png' }
+    expect(localizedMetadata('zh-TW', ['關於', 'About'], settings)).toEqual({
       title: '關於',
       description: 'From admin',
-      openGraph: { title: "關於 | Nati's Web", description: 'From admin' },
+      openGraph: {
+        title: '關於 | Nati Studio',
+        description: 'From admin',
+        siteName: 'Nati Studio',
+        locale: 'zh_TW',
+        type: 'website',
+        images: [{ url: 'https://x/og.png', width: 1200, height: 630 }],
+      },
     })
-    expect(localizedMetadata(null, ['關於', 'About'], 'x').title).toBe('About')
+    expect(localizedMetadata(null, ['關於', 'About'], settings).title).toBe('About')
   })
 
   it('states nothing about the owner when the admin left the description empty', async () => {
     const { localizedMetadata, websiteJsonLd } = await freshSeo()
-    expect(localizedMetadata('en', ['關於', 'About'], undefined).description).toBeUndefined()
+    const meta = localizedMetadata('en', ['關於', 'About'], {})
+    expect(meta.description).toBeUndefined()
+    expect(meta.openGraph).toMatchObject({ title: "About | Nati's Web", siteName: "Nati's Web", locale: 'en_US' })
     expect(websiteJsonLd().description).toBeUndefined()
   })
 })
