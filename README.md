@@ -30,7 +30,7 @@
 |------|------|---------|
 | **website/** | Next.js 16 + React 19 + Tailwind CSS 4 + Drizzle ORM | Vercel |
 | **admin-app/** | Electron + React 19 + Vite 6 | macOS DMG (electron-builder) |
-| **render-service/** | Express + node-cron + Nodemailer | Render.com Worker |
+| **render-service/** | Node.js + Nodemailer | Render.com Worker |
 | **資料庫** | PostgreSQL (Neon Serverless) | Neon |
 
 ---
@@ -254,7 +254,7 @@ pnpm dev          # http://localhost:3000
 
 # Terminal 2 — 背景服務
 cd render-service
-pnpm dev          # http://localhost:3001
+pnpm dev          # 背景排程，無 HTTP 埠
 
 # Terminal 3 — 後台管理（可選）
 cd admin-app
@@ -339,7 +339,7 @@ curl -X POST http://localhost:3000/api/admin/init
 
 **文章編輯器支援**：
 
-- Markdown 語法（react-markdown）
+- Markdown 語法
 - 中英文雙語內容分開編輯
 - 排程發佈（設定未來時間，由 Render Service 自動發佈）
 - 草稿模式
@@ -350,8 +350,6 @@ curl -X POST http://localhost:3000/api/admin/init
 
 - **每分鐘**：掃描 `draft=true` 且 `publishAt <= now` 的文章 → 自動設為已發佈
 - **每 5 分鐘**：掃描未通知的聯絡表單 → 透過 SMTP 發送 Email 通知
-
-健康檢查：`GET https://<render-service-url>/health`
 
 ---
 
@@ -372,9 +370,9 @@ personal web/
 │       ├── pages/          # 管理頁面
 │       ├── components/     # 共用元件
 │       └── lib/            # API client, i18n, store
-├── render-service/         # Express 背景排程服務
+├── render-service/         # 背景排程服務
 │   └── src/
-│       ├── index.ts        # Express 服務 + Cron jobs
+│       ├── index.ts        # 排程工作
 │       ├── db.ts           # 資料庫連線
 │       └── schema.ts       # 共用 Schema (posts, contacts)
 └── open-design/            # 獨立開源專案 (非本系統)
