@@ -578,7 +578,8 @@ tr:hover .drag-handle { opacity: 1; }
 .analytics-chart { width: 100%; height: 180px; display: block; }
 .analytics-bar { fill: var(--accent); opacity: 0.85; }
 .analytics-bar:hover { opacity: 1; }
-.analytics-tick { font-size: 10px; fill: var(--muted); }
+.analytics-ticks { display: grid; margin-top: 6px; }
+.analytics-tick { justify-self: center; white-space: nowrap; font-size: 10px; color: var(--muted); }
 .analytics-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 .analytics-bar-list { display: flex; flex-direction: column; gap: 8px; }
 .analytics-bar-row { display: grid; grid-template-columns: minmax(90px, 220px) 1fr 40px; align-items: center; gap: 10px; font-size: 13px; }

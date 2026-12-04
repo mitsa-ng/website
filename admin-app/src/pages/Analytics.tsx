@@ -191,14 +191,17 @@ function TrendChart({ series }: { series: Stats['series'] }) {
   const pad = 4
   const max = Math.max(...series.map(p => p.views), 1)
   const bw = (W - pad * 2) / series.length
+  // At most 7 labels, counted back from the latest day so it is always labelled.
+  const step = Math.ceil(series.length / 7)
 
   return (
-    <svg className="analytics-chart" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img">
-      {series.map((p, i) => {
-        const h = Math.round((p.views / max) * (H - 24))
-        return (
-          <g key={p.date}>
+    <>
+      <svg className="analytics-chart" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img">
+        {series.map((p, i) => {
+          const h = Math.round((p.views / max) * (H - 24))
+          return (
             <rect
+              key={p.date}
               x={pad + i * bw + bw * 0.15}
               y={H - h}
               width={bw * 0.7}
@@ -208,15 +211,16 @@ function TrendChart({ series }: { series: Stats['series'] }) {
             >
               <title>{`${p.date}: ${p.views} / ${p.sessions}`}</title>
             </rect>
-            {series.length <= 28 && (
-              <text x={pad + i * bw + bw / 2} y={H - 6} textAnchor="middle" className="analytics-tick">
-                {p.date.slice(5)}
-              </text>
-            )}
-          </g>
-        )
-      })}
-    </svg>
+          )
+        })}
+      </svg>
+      {/* HTML, not SVG text, so the stretched viewBox does not distort the dates; padding matches the SVG's pad. */}
+      <div className="analytics-ticks" style={{ gridTemplateColumns: `repeat(${series.length}, minmax(0, 1fr))`, padding: `0 ${(pad / W) * 100}%` }}>
+        {series.map((p, i) => (series.length - 1 - i) % step === 0 && (
+          <span key={p.date} className="analytics-tick" style={{ gridColumn: i + 1 }}>{p.date.slice(5)}</span>
+        ))}
+      </div>
+    </>
   )
 }
 
