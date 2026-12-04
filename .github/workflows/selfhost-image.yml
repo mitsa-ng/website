@@ -33,5 +33,14 @@ jobs:
             ghcr.io/${{ github.repository }}:latest
             ghcr.io/${{ github.repository }}:${{ github.sha }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          # One manifest per build, so "versions" below counts builds, not attestation children.
+          provenance: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      # The S9+ keeps its own copy (zot, latest + 10), so GHCR only needs recent builds.
+      - if: github.event_name == 'push'
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: website
+          package-type: container
+          min-versions-to-keep: 10
