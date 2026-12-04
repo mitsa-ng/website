@@ -1,0 +1,37 @@
+name: selfhost-image
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: [website/**, .github/workflows/selfhost-image.yml]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: website
+          platforms: linux/arm64
+          build-args: NEXT_PUBLIC_SITE_URL=${{ vars.SELFHOST_SITE_URL || 'https://web.nati.dpdns.org' }}
+          # PRs only prove the image builds; main publishes what Komodo polls.
+          push: ${{ github.event_name == 'push' }}
+          tags: |
+            ghcr.io/${{ github.repository }}:latest
+            ghcr.io/${{ github.repository }}:${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
