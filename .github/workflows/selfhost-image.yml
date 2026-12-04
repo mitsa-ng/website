@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    paths: [website/**, .github/workflows/selfhost-image.yml]
+    paths: [website/**, admin-app/**, .github/workflows/selfhost-image.yml]
 
 permissions:
   contents: read
@@ -13,6 +13,11 @@ permissions:
 jobs:
   image:
     runs-on: ubuntu-24.04-arm
+    strategy:
+      matrix:
+        include:
+          - { context: website, package: website }
+          - { context: admin-app, package: website-admin }
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -24,23 +29,23 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/build-push-action@v6
         with:
-          context: website
+          context: ${{ matrix.context }}
           platforms: linux/arm64
           build-args: NEXT_PUBLIC_SITE_URL=${{ vars.SELFHOST_SITE_URL || 'https://web.nati.dpdns.org' }}
           # PRs only prove the image builds; main publishes what Komodo polls.
           push: ${{ github.event_name == 'push' }}
           tags: |
-            ghcr.io/${{ github.repository }}:latest
-            ghcr.io/${{ github.repository }}:${{ github.sha }}
+            ghcr.io/${{ github.repository_owner }}/${{ matrix.package }}:latest
+            ghcr.io/${{ github.repository_owner }}/${{ matrix.package }}:${{ github.sha }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           # One manifest per build, so "versions" below counts builds, not attestation children.
           provenance: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.package }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.package }}
       # The S9+ keeps its own copy (zot, latest + 10), so GHCR only needs recent builds.
       - if: github.event_name == 'push'
         uses: actions/delete-package-versions@v5
         with:
-          package-name: website
+          package-name: ${{ matrix.package }}
           package-type: container
           min-versions-to-keep: 10
