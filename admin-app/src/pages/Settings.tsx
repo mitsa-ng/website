@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { Fragment, useState, useEffect } from 'react'
 import { apiGetRaw, apiPutRaw, getActiveProfileId, getApiKey, getProfiles, saveProfiles, setApiKey, getServerUrl, setServerUrl } from '../lib/api'
 import { useLocale } from '../lib/LocaleContext'
 import AdminKeyRotation from '../components/AdminKeyRotation'
@@ -410,29 +410,28 @@ function SiteSettingsForm() {
           {/* Stats */}
           <div className="about-section">
             <h4>{t.settings.stats}</h4>
-            {about.stats.map((s, i) => (
-              <div key={s.id} className="about-dynamic-row">
-                <div className="form-group">
-                  <label>{t.settings.statNum}</label>
-                  <input value={s.num} onChange={e => {
-                    const next = [...about.stats]; next[i] = { ...next[i], num: e.target.value }; updateAbout({ stats: next })
-                  }} />
-                </div>
-                <div className="form-group">
-                  <label>{t.settings.statLabelZh}</label>
-                  <input value={s.labelZh} onChange={e => {
-                    const next = [...about.stats]; next[i] = { ...next[i], labelZh: e.target.value }; updateAbout({ stats: next })
-                  }} />
-                </div>
-                <div className="form-group">
-                  <label>{t.settings.statLabelEn}</label>
-                  <input value={s.labelEn} onChange={e => {
-                    const next = [...about.stats]; next[i] = { ...next[i], labelEn: e.target.value }; updateAbout({ stats: next })
-                  }} />
-                </div>
-                <button className="btn btn-outline" style={{ flexShrink: 0, marginBottom: 4 }} onClick={() => updateAbout({ stats: about.stats.filter(x => x.id !== s.id) })}>{t.settings.remove}</button>
+            {about.stats.length > 0 && (
+              <div className="form-group about-stats-grid">
+                <label>{t.settings.statNum}</label>
+                <label>{t.settings.statLabelZh}</label>
+                <label>{t.settings.statLabelEn}</label>
+                <span />
+                {about.stats.map((s, i) => (
+                  <Fragment key={s.id}>
+                    <input aria-label={t.settings.statNum} value={s.num} onChange={e => {
+                      const next = [...about.stats]; next[i] = { ...next[i], num: e.target.value }; updateAbout({ stats: next })
+                    }} />
+                    <input aria-label={t.settings.statLabelZh} value={s.labelZh} onChange={e => {
+                      const next = [...about.stats]; next[i] = { ...next[i], labelZh: e.target.value }; updateAbout({ stats: next })
+                    }} />
+                    <input aria-label={t.settings.statLabelEn} value={s.labelEn} onChange={e => {
+                      const next = [...about.stats]; next[i] = { ...next[i], labelEn: e.target.value }; updateAbout({ stats: next })
+                    }} />
+                    <button className="btn btn-outline" onClick={() => updateAbout({ stats: about.stats.filter(x => x.id !== s.id) })}>{t.settings.remove}</button>
+                  </Fragment>
+                ))}
               </div>
-            ))}
+            )}
             <button className="btn btn-outline" onClick={() => updateAbout({ stats: [...about.stats, { id: uid(), num: '', labelZh: '', labelEn: '' }] })}>{t.settings.addStat}</button>
           </div>
 
