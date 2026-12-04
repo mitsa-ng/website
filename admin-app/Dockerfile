@@ -12,3 +12,6 @@ RUN pnpm exec vite build
 FROM nginx:1.27-alpine
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+# The S9+ runs Android: only root or the inet group may open sockets, and nginx
+# workers drop supplementary groups, so they run as root to reach the website.
+RUN sed -i 's/^user .*/user root;/' /etc/nginx/nginx.conf
