@@ -505,10 +505,10 @@ tr:hover .drag-handle { opacity: 1; }
 }
 
 /* Dynamic sections (Settings) */
-.about-dynamic-row {
-  display: flex; gap: 8px; align-items: flex-end; margin-bottom: 8px;
+/* minmax(0, …) lets the inputs shrink, so the remove column never leaves the card */
+.about-stats-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 2fr) auto; gap: 8px;
 }
-.about-dynamic-row .form-group { flex: 1; }
 .about-dynamic-card {
   border: 1px solid var(--border); border-radius: var(--radius);
   padding: 12px; margin-bottom: 8px;

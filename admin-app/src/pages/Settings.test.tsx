@@ -167,4 +167,26 @@ describe('Settings site data', () => {
       about_content: expect.objectContaining({ heroBgZoom: 150, heroVeil: 40, heroBgPosX: 50, heroBgPosY: 50 }),
     }))
   })
+
+  it('names each stat input by its column and removes only the chosen row', async () => {
+    const user = userEvent.setup()
+    const kept = { id: 's2', num: '6', labelZh: '進行中專案', labelEn: 'Ongoing projects' }
+    vi.mocked(api.apiGetRaw).mockResolvedValueOnce({ about_content: { stats: [
+      { id: 's1', num: '3', labelZh: '年以上工作經驗', labelEn: 'Year Experience' }, kept,
+    ] } })
+    render(<LocaleProvider><Settings /></LocaleProvider>)
+
+    const card = (await screen.findByText('About Page')).closest('.card-form') as HTMLElement
+    const values = (name: string) => within(card).getAllByLabelText(name).map(i => (i as HTMLInputElement).value)
+    expect(values('Number')).toEqual(['3', '6'])
+    expect(values('Label (en)')).toEqual(['Year Experience', 'Ongoing projects'])
+
+    await user.click(within(card).getAllByRole('button', { name: 'Remove' })[0])
+    expect(values('Label (zh)')).toEqual(['進行中專案'])
+    await user.click(within(card).getByRole('button', { name: 'Save' }))
+
+    expect(api.apiPutRaw).toHaveBeenCalledWith('/api/settings', expect.objectContaining({
+      about_content: expect.objectContaining({ stats: [kept] }),
+    }))
+  })
 })
