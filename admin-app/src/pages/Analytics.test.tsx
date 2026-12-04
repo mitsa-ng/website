@@ -65,6 +65,22 @@ describe('Analytics page', () => {
     expect(screen.getByText('09-27')).toBeTruthy()
   })
 
+  it.each([28, 90])('labels at most 7 days of a %i-day trend, including the latest', async n => {
+    const series = Array.from({ length: n }, (_, i) => ({
+      date: new Date(Date.UTC(2026, 11, 4 - (n - 1 - i))).toISOString().slice(0, 10),
+      views: i % 5,
+      sessions: 1,
+    }))
+    vi.mocked(api.apiGet).mockResolvedValue({ ...sampleStats, series })
+    render(<LocaleProvider><Analytics /></LocaleProvider>)
+
+    await screen.findByText('Total Views')
+    const ticks = screen.queryAllByText(/^\d{2}-\d{2}$/).map(e => e.textContent)
+    expect(ticks.length).toBeGreaterThan(1)
+    expect(ticks.length).toBeLessThanOrEqual(7)
+    expect(ticks[ticks.length - 1]).toBe('12-04')
+  })
+
   it('switches the window and refetches', async () => {
     const user = userEvent.setup()
     render(<LocaleProvider><Analytics /></LocaleProvider>)
