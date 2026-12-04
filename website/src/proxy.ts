@@ -65,6 +65,9 @@ export function proxy(request: NextRequest) {
     return cors(NextResponse.next(), request)
   }
 
+  // The digital card is a self-contained static page in public/card, outside the locale routes.
+  if (pathname === '/card') return NextResponse.rewrite(new URL('/card/index.html', request.url))
+
   if (request.method === 'GET' || request.method === 'HEAD') {
     const host = (request.headers.get('x-forwarded-host')?.split(',')[0] || request.nextUrl.host || '')
       .trim().toLowerCase()
