@@ -50,7 +50,7 @@ export default function ContactSection() {
     ? { email: 'Email', location: '地點', replyTime: '回覆時間' }
     : { email: 'Email', location: 'Location', replyTime: 'Reply Time' }
 
-  const contactEmail = settings?.contactEmail || 'xingencai060@gmail.com'
+  const contactEmail = settings?.contactEmail
   const contactLocation = locale === 'zh-TW' ? settings?.contactLocationZh : settings?.contactLocationEn
   const contactReplyTime = locale === 'zh-TW' ? settings?.contactReplyTimeZh : settings?.contactReplyTimeEn
 
@@ -62,10 +62,12 @@ export default function ContactSection() {
       <div className="contact-content">
         <Reveal>
           <div className="contact-info">
-            <div className="row">
-              <span className="row-label">{contactLabels.email}</span>
-              <span className="row-value">{contactEmail}</span>
-            </div>
+            {contactEmail && (
+              <div className="row">
+                <span className="row-label">{contactLabels.email}</span>
+                <span className="row-value">{contactEmail}</span>
+              </div>
+            )}
             <div className="row">
               <span className="row-label">{contactLabels.location}</span>
               <span className="row-value">{contactLocation || 'Taiwan'}</span>
