@@ -155,6 +155,15 @@ describe('API and static paths bypass locale routing', () => {
   })
 })
 
+describe('digital card at /card is a static page outside the locale routes', () => {
+  it('serves /card from public/card/index.html without a locale redirect', () => {
+    proxy(req('/card?from=nfc'))
+    expect(redirectSpy).not.toHaveBeenCalled()
+    const [url] = rewriteSpy.mock.calls[0]
+    expect(new URL(String(url)).pathname).toBe('/card/index.html')
+  })
+})
+
 describe('unknown content paths are not sent to the homepage', () => {
   it('redirects an unknown no-locale path to the same locale path (app then 404s)', () => {
     proxy(req('/no-such-page?keep=1'))
