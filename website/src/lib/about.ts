@@ -1,6 +1,7 @@
 import { useSiteSettings } from './useSiteSettings'
+import type { HeroBanner } from './heroBanner'
 
-export interface AboutContent {
+export interface AboutContent extends HeroBanner {
   avatarUrl: string
   nameZh: string
   nameEn: string

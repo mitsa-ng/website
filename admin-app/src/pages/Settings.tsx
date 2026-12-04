@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { apiGetRaw, apiPutRaw, getActiveProfileId, getApiKey, getProfiles, saveProfiles, setApiKey, getServerUrl, setServerUrl } from '../lib/api'
 import { useLocale } from '../lib/LocaleContext'
 import AdminKeyRotation from '../components/AdminKeyRotation'
+import { HERO_BANNER_DEFAULTS, heroPreviewStyles } from '../lib/heroPreview'
 
 interface StatItem { id: string; num: string; labelZh: string; labelEn: string }
 interface ExpItem { id: string; period: string; titleZh: string; titleEn: string; orgZh: string; orgEn: string }
@@ -19,6 +20,10 @@ interface AboutContent {
   heroBgColor: string
   heroBgImage: string
   heroTextColor: string
+  heroBgPosX: number
+  heroBgPosY: number
+  heroBgZoom: number
+  heroVeil: number
   stats: StatItem[]
   skillsZh: string[]
   skillsEn: string[]
@@ -65,6 +70,7 @@ function defaultAbout(): AboutContent {
     heroBgColor: '',
     heroBgImage: '',
     heroTextColor: '',
+    ...HERO_BANNER_DEFAULTS,
     stats: [],
     skillsZh: [],
     skillsEn: [],
@@ -368,6 +374,37 @@ function SiteSettingsForm() {
                 <input value={about.heroTextColor} onChange={e => updateAbout({ heroTextColor: e.target.value })} placeholder={'#fff'} />
               </div>
             </div>
+            {about.heroBgImage && (() => {
+              const preview = heroPreviewStyles(about)
+              return (
+                <div className="banner-controls">
+                  <div className="banner-preview" style={preview.frame} aria-label={t.settings.bannerPreview}>
+                    {preview.photo && <div className="banner-preview-photo" style={preview.photo} />}
+                    <span className="banner-preview-name">{about.nameZh || about.nameEn}</span>
+                  </div>
+                  <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="heroBgPosX">{t.settings.bannerPosX} <span className="range-value">{about.heroBgPosX}%</span></label>
+                  <input id="heroBgPosX" type="range" min={0} max={100} step={1} value={about.heroBgPosX} onChange={e => updateAbout({ heroBgPosX: Number(e.target.value) })} />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="heroBgPosY">{t.settings.bannerPosY} <span className="range-value">{about.heroBgPosY}%</span></label>
+                  <input id="heroBgPosY" type="range" min={0} max={100} step={1} value={about.heroBgPosY} onChange={e => updateAbout({ heroBgPosY: Number(e.target.value) })} />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="heroBgZoom">{t.settings.bannerZoom} <span className="range-value">{about.heroBgZoom}%</span></label>
+                  <input id="heroBgZoom" type="range" min={100} max={300} step={5} value={about.heroBgZoom} onChange={e => updateAbout({ heroBgZoom: Number(e.target.value) })} />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="heroVeil">{t.settings.bannerVeil} <span className="range-value">{about.heroVeil}%</span></label>
+                  <input id="heroVeil" type="range" min={0} max={100} step={5} value={about.heroVeil} onChange={e => updateAbout({ heroVeil: Number(e.target.value) })} />
+                </div>
+                  </div>
+                  <p className="field-hint">{t.settings.bannerHint}</p>
+                  <button type="button" className="btn btn-sm btn-outline" onClick={() => updateAbout(HERO_BANNER_DEFAULTS)}>{t.settings.bannerReset}</button>
+                </div>
+              )
+            })()}
           </div>
 
           {/* Stats */}

@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LocaleProvider } from '../lib/LocaleContext'
@@ -151,5 +151,20 @@ describe('Settings site data', () => {
     await user.click(within(card).getByRole('button', { name: 'Save' }))
 
     expect(api.apiPutRaw).toHaveBeenCalledWith('/api/settings', expect.objectContaining({ fingerprint_method: 'hash' }))
+  })
+
+  it('saves banner framing set with the sliders and fills defaults for older content', async () => {
+    const user = userEvent.setup()
+    vi.mocked(api.apiGetRaw).mockResolvedValueOnce({ about_content: { heroBgImage: 'https://img.example/banner.png' } })
+    render(<LocaleProvider><Settings /></LocaleProvider>)
+
+    const card = (await screen.findByText('About Page')).closest('.card-form') as HTMLElement
+    fireEvent.change(within(card).getByLabelText(/Zoom \(crop\)/), { target: { value: '150' } })
+    fireEvent.change(within(card).getByLabelText(/Veil opacity/), { target: { value: '40' } })
+    await user.click(within(card).getByRole('button', { name: 'Save' }))
+
+    expect(api.apiPutRaw).toHaveBeenCalledWith('/api/settings', expect.objectContaining({
+      about_content: expect.objectContaining({ heroBgZoom: 150, heroVeil: 40, heroBgPosX: 50, heroBgPosY: 50 }),
+    }))
   })
 })

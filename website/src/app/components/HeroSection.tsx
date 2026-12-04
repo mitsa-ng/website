@@ -4,6 +4,7 @@ import { useApp } from '../AppContext'
 import { useAboutContent } from '@/lib/about'
 import { useImageLoaded } from '@/lib/useImageLoaded'
 import { heroVeilBase } from '@/lib/heroVeil'
+import { heroBannerLayer } from '@/lib/heroBanner'
 import Reveal from './Reveal'
 
 export default function HeroSection() {
@@ -18,17 +19,12 @@ export default function HeroSection() {
   const bgLoaded = useImageLoaded(a?.heroBgImage)
 
   const base = a?.heroBgColor || heroVeilBase(a?.heroTextColor)
-  // A 75% veil of the hero color keeps text at 4.5:1 even over the photo's
-  // brightest pixel, assuming the admin's text/background pair contrasts.
-  const scrim = `color-mix(in srgb, ${base} 75%, transparent)`
+  // The photo sits on its own layer so it can be zoomed without moving the text.
+  // At the default 75% veil, text keeps 4.5:1 over the photo's brightest pixel,
+  // assuming the admin's text/background pair contrasts; a lower veil trades that away.
+  const photo = bgLoaded ? a?.heroBgImage : undefined
   const bgStyle: React.CSSProperties | undefined =
-    a?.heroBgImage || a?.heroBgColor
-      ? {
-          background: bgLoaded && a?.heroBgImage
-            ? `linear-gradient(${scrim}, ${scrim}), url(${a.heroBgImage}) center/cover ${base}`
-            : base,
-        }
-      : undefined
+    a?.heroBgImage || a?.heroBgColor ? { background: base } : undefined
 
   const textColor = a?.heroTextColor || undefined
 
@@ -36,6 +32,7 @@ export default function HeroSection() {
 
   return (
     <div className="hero-dark" style={{ ...bgStyle, color: textColor }}>
+      {photo && <div className="hero-photo" aria-hidden style={heroBannerLayer(photo, base, a ?? {})} />}
       {a?.avatarUrl && (
         <Reveal className="hero-avatar">
           <div
