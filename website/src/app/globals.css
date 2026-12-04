@@ -192,7 +192,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .resume-section .timeline{margin-left:-4px;padding-left:24px}
 .resume-section .timeline::before{left:9px}
 .resume-section .timeline-item::before{left:-19px}
-.contact-content{display:grid;gap:var(--space-6);padding:var(--space-2) var(--gutter) var(--space-12)}
+.contact-content{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-6);padding:var(--space-2) var(--gutter) var(--space-12)}
 .contact-info .row{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-4);padding:var(--space-4) 0;border-bottom:1px solid var(--border-soft)}
 .contact-info .row-label{font-size:14px;color:var(--muted)}
 .contact-info .row-value{font-weight:500;color:var(--fg);text-align:right;overflow-wrap:anywhere}
