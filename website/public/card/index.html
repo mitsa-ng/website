@@ -83,7 +83,7 @@
   <div class="actions">
     <button id="flip">翻面</button>
   </div>
-  <div class="hint"><span class="fine">拖曳旋轉 · 點擊翻面 · 移動游標改變光線 · ← → 切換黑金 / 青瓷</span><span class="touch">拖曳旋轉 · 點一下翻面 · 光線會自己掃過卡面</span></div>
+  <div class="hint"><span class="fine">拖曳旋轉 · 點擊翻面 · 滾輪縮放 · ← → 切換黑金 / 青瓷</span><span class="touch">拖曳旋轉 · 點一下翻面 · 雙指縮放，點兩下還原</span></div>
 </footer>
 <div id="err">這個瀏覽器無法啟用 WebGL，3D 名片無法顯示。</div>
 
@@ -337,6 +337,7 @@ function apply(i) {
 }
 
 // Fit the card into the gap between header and footer, then centre it there.
+const fit = { y: 0, d: 1, unit: 1 };
 function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false); camera.aspect = w / h;
@@ -347,6 +348,7 @@ function resize() {
   // card is 3.5 x 2; margin leaves room for hover tilt
   const d = Math.max(2.35 * h / gap / (2 * t), 3.85 / (2 * t * camera.aspect));
   const shift = ((top + bottom) / 2 - h / 2) / h * 2 * d * t;
+  fit.y = shift; fit.d = d; fit.unit = 2 * d * t / h; // world units per CSS pixel at zoom 1
   camera.position.set(0, shift, d);
   camera.updateProjectionMatrix();
 }
@@ -356,21 +358,50 @@ addEventListener('resize', resize);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ptr = { x: 0, y: 0 }, ptrT = { x: 0.3, y: 0.3 };
 let lastMove = -1e9, rotX = 0, rotY = 0, rotYT = 0, drag = null, swap = null;
+// zoom/pan targets; pan is limited so the zoomed card edge never leaves the screen
+const view = { zoom: 1, x: 0, y: 0 }, viewT = { zoom: 1, x: 0, y: 0 }, MAX_ZOOM = 3.5;
+const pts = new Map(); let pinch = null, lastTap = 0;
+function setZoom(z, at) { // at: screen point {x, y} that stays put while zooming
+  z = Math.max(1, Math.min(MAX_ZOOM, z));
+  if (at) {
+    const k = fit.unit * (1 / viewT.zoom - 1 / z);
+    viewT.x += (at.x - innerWidth / 2) * k; viewT.y -= (at.y - innerHeight / 2) * k;
+  }
+  viewT.zoom = z;
+  const f = 1 - 1 / viewT.zoom;
+  viewT.x = Math.max(-CW / 2 * f, Math.min(CW / 2 * f, viewT.x));
+  viewT.y = Math.max(-CH / 2 * f, Math.min(CH / 2 * f, viewT.y));
+}
+const fingerGap = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+const fingerMid = () => { const [a, b] = [...pts.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
 
 canvas.addEventListener('pointermove', e => {
   ptrT.x = e.clientX / innerWidth * 2 - 1; ptrT.y = -(e.clientY / innerHeight * 2 - 1);
   lastMove = performance.now();
+  if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch) { if (pts.size === 2) setZoom(pinch.zoom * fingerGap() / pinch.gap, fingerMid()); return; }
   if (!drag) { canvas.style.cursor = e.pointerType === 'mouse' && linkAt(e) ? 'pointer' : ''; return; }
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y, dt = Math.max(1, e.timeStamp - drag.t) / 1000;
   drag.dist += Math.hypot(dx, dy);
-  rotY += dx * 0.01; rotX = Math.max(-1, Math.min(1, rotX + dy * 0.01));
-  drag.v = drag.v * 0.6 + (dx * 0.01 / dt) * 0.4;
+  if (viewT.zoom > 1.05) { // zoomed in: one finger pans so the small text can be read
+    const u = fit.unit / viewT.zoom;
+    viewT.x -= dx * u; viewT.y += dy * u; setZoom(viewT.zoom);
+  } else {
+    rotY += dx * 0.01; rotX = Math.max(-1, Math.min(1, rotX + dy * 0.01));
+    drag.v = drag.v * 0.6 + (dx * 0.01 / dt) * 0.4;
+  }
   Object.assign(drag, { x: e.clientX, y: e.clientY, t: e.timeStamp });
 });
 canvas.addEventListener('pointerdown', e => {
   canvas.setPointerCapture(e.pointerId);
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pts.size === 2) { pinch = { gap: fingerGap(), zoom: viewT.zoom }; drag = null; return; }
   drag = { x: e.clientX, y: e.clientY, t: e.timeStamp, t0: e.timeStamp, dist: 0, v: 0 };
 });
+canvas.addEventListener('wheel', e => { // mouse wheel and trackpad pinch (ctrl+wheel)
+  e.preventDefault();
+  setZoom(viewT.zoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)), { x: e.clientX, y: e.clientY });
+}, { passive: false });
 const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function linkAt(e) {
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight * 2 - 1));
@@ -381,11 +412,15 @@ function linkAt(e) {
   return BACK_LINKS.find(([lx, ly, lw, lh]) => x >= lx && x <= lx + lw && y >= ly && y <= ly + lh)?.[4] ?? null;
 }
 const release = e => {
+  pts.delete(e.pointerId);
+  if (pinch) { if (pts.size < 2) pinch = null; return; } // lifting a pinch finger is never a tap
   if (!drag) return;
   const tap = drag.dist < 6 && e.timeStamp - drag.t0 < 350, url = tap && linkAt(e);
   if (url) window.open(url, '_blank', 'noopener');
+  else if (tap && viewT.zoom > 1.05) { if (e.timeStamp - lastTap < 300) setZoom(1); } // zoomed: tap never flips, double tap resets
   else if (tap) rotYT = Math.round(rotY / Math.PI) * Math.PI + Math.PI;
-  else rotYT = Math.round((rotY + drag.v * 0.25) / Math.PI) * Math.PI;
+  else if (viewT.zoom <= 1.05) rotYT = Math.round((rotY + drag.v * 0.25) / Math.PI) * Math.PI;
+  if (tap) lastTap = e.timeStamp;
   drag = null;
 };
 canvas.addEventListener('pointerup', release);
@@ -451,8 +486,11 @@ renderer.setAnimationLoop(now => {
       const at = cur; setTimeout(() => [1, -1].forEach(d => build((at + d + STYLES.length) % STYLES.length)), 400); }
     if (swap.t >= 1) swap = null;
   }
-  const bob = reduce ? 0 : Math.sin(now / 1300) * 0.04;
-  card.rotation.set(rotX - ptr.y * 0.2, rotY + ptr.x * 0.32 + spin, 0);
+  const kz = 1 - Math.exp(-dt * 10);
+  view.zoom += (viewT.zoom - view.zoom) * kz; view.x += (viewT.x - view.x) * kz; view.y += (viewT.y - view.y) * kz;
+  camera.zoom = view.zoom; camera.position.set(view.x, fit.y + view.y, fit.d); camera.updateProjectionMatrix();
+  const bob = reduce ? 0 : Math.sin(now / 1300) * 0.04, tilt = 1 / view.zoom; // less hover tilt while reading zoomed text
+  card.rotation.set(rotX - ptr.y * 0.2 * tilt, rotY + ptr.x * 0.32 * tilt + spin, 0);
   card.position.set(0, bob, z);
   orbs.forEach((o, i) => {
     o.position.y = o.userData.base.y + (reduce ? 0 : Math.sin(now / 1800 + i * 1.7) * 0.18);
